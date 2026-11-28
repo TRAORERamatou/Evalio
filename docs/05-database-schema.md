@@ -46,7 +46,7 @@ Indexes: `{courseId:1, studentId:1}` unique; `{studentId:1, status:1}`.
 Indexes: `{courseId:1, status:1, opensAt:-1}`; `{status:1, closesAt:1}`.
 
 ### questions
-`quizId`, `position`, `type: single|multiple|written`, `text`, `points`, `options [{ id, text }]`, `correctOptionIds [String]` (`select:false`), `gradingNotes?` (`select:false`), `timeLimitSec?`
+`quizId`, `position`, `type: single|multiple|written`, `text`, `points`, `options [{ id: ObjectId, text, isCorrect }]` (`isCorrect` is never sent to students), `correctOptionIds [ObjectId]` (`select:false`), `gradingNotes?` (`select:false`), `timeLimitSec?`
 Indexes: `{quizId:1, position:1}` unique.
 
 ### attempts

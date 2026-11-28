@@ -49,9 +49,9 @@ Common errors on protected routes: 401, 403, 404, 422. Roles: P public, S studen
 | POST | /quizzes/{quizId}/unpublish | Own, no attempt | 200 | 409 |
 | POST | /quizzes/{quizId}/close | Own | 200 | 409 |
 | GET | /quizzes/{quizId}/questions | Own | 200 | 404 |
-| POST | /quizzes/{quizId}/questions | Own, not frozen | 201 | 409, 422 |
-| PATCH | /questions/{questionId} | Own, not frozen | 200 | 409, 422 |
-| DELETE | /questions/{questionId} | Own, not frozen | 204 | 409 |
+| POST | /quizzes/{quizId}/questions | Own; not frozen; quiz not closed, deliberated or released; position is assigned if omitted | 201 | 404, 409, 422 |
+| PATCH | /questions/{questionId} | Own; not frozen; quiz not closed, deliberated or released | 200 | 404, 409, 422 |
+| DELETE | /questions/{questionId} | Own; not frozen; quiz not closed, deliberated or released; a published quiz must retain one question | 204 | 404, 409 |
 | POST | /quizzes/{quizId}/attempts | Enr; creates or resumes | 201 / 200 | 409 `WINDOW_CLOSED`, `NO_ATTEMPT_LEFT` |
 | GET | /attempts/{attemptId} | Self or Own | 200 | 404 |
 | PUT | /attempts/{attemptId}/answers/{questionId} | Self, in progress | 200 | 409 `DEADLINE_PASSED`, `ATTEMPT_ENDED` |
