@@ -7,6 +7,9 @@ import { loadEnv } from './config/env.js';
 import { errorHandler } from './modules/api-validation.js';
 import { applyRateLimiters } from './middleware/rate-limit.middleware.js';
 import { gradingRouter } from './modules/grading/grading.routes.js';
+import { enrollmentRouter } from './modules/enrollments/enrollment.routes.js';
+import { quizRouter } from './modules/quizzes/quiz.routes.js';
+import { questionRouter } from './modules/questions/question.routes.js';
 import apiRoutes from './routes/api.routes.js';
 
 const app = express();
@@ -20,6 +23,9 @@ app.use(express.json({ limit: '10kb' }));
 applyRateLimiters(app);
 
 // --- Routes ---
+app.use('/api/v1/enrollments', enrollmentRouter);
+app.use('/api/v1', questionRouter);
+app.use('/api/v1', quizRouter);
 app.use('/api/v1', gradingRouter);
 app.use('/api/v1', apiRoutes);
 

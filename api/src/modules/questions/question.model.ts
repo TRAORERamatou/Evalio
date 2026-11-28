@@ -18,8 +18,7 @@ export interface IQuestion {
 export interface IQuestionOption {
   id: Types.ObjectId; // Option ID
   text: string; // Option text (required)
-  isCorrect?: boolean; // Whether this is the correct answer (optional for written)
-  select?: boolean; // If false, option is hidden from students (default: true)
+  isCorrect: boolean; // Whether this is the correct answer (optional for written)
 }
 
 const QuestionSchema = new Schema<IQuestion>(
@@ -47,6 +46,7 @@ const QuestionSchema = new Schema<IQuestion>(
     points: {
       type: Number,
       min: 1,
+      validate: Number.isInteger,
       required: true,
     },
     options: {
@@ -55,16 +55,17 @@ const QuestionSchema = new Schema<IQuestion>(
           id: { type: Types.ObjectId, required: true },
           text: { type: String, required: true },
           isCorrect: { type: Boolean, default: false },
-          select: { type: Boolean, default: true },
         },
       ],
       validate: {
-        validator: (v: unknown[]) => Array.isArray(v) && v.length <= 10,
-        message: 'Max 10 options per question',
+        validator: (v: unknown[]) => Array.isArray(v) && v.length <= 8,
+        message: 'Max 8 options per question',
       },
     },
     correctOptionIds: {
       type: [Types.ObjectId],
+      default: [],
+      select: false,
     },
     gradingNotes: { type: String, select: false }, // Instructor-only, hidden from students
     timeLimitSec: { type: Number, min: 1 },
