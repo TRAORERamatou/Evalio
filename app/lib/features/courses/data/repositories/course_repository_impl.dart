@@ -15,8 +15,8 @@ class CourseRepositoryImpl implements CourseRepository {
   CourseRepositoryImpl({
     required CourseRemoteDataSource remote,
     required CourseLocalDataSource local,
-  }) : _remote = remote,
-       _local = local;
+  })  : _remote = remote,
+        _local = local;
 
   @override
   Future<Result<List<Course>>> getCachedCourses() async {
