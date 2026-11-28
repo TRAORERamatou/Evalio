@@ -1,3 +1,5 @@
+import 'reflect-metadata';
+import '@typegoon/typegoon';
 import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFound } from './core/errors.js';
