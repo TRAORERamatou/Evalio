@@ -135,19 +135,22 @@ class _AttemptScreenState extends State<AttemptScreen> {
                   const SizedBox(height: 8),
                   const Text('Choisissez une réponse ou écrivez la vôtre.'),
                   const SizedBox(height: 16),
-                  RadioGroup<String>(
-                    groupValue: _selectedOption,
-                    onChanged: (value) =>
-                        setState(() => _selectedOption = value),
-                    child: Column(
-                      children: [
-                        for (final option in ['A', 'B', 'C'])
-                          RadioListTile<String>(
-                            title: Text('Option $option'),
-                            value: option,
+                  Column(
+                    children: [
+                      for (final option in ['A', 'B', 'C'])
+                        ListTile(
+                          title: Text('Option $option'),
+                          leading: Icon(
+                            _selectedOption == option
+                                ? Icons.radio_button_checked
+                                : Icons.radio_button_unchecked,
+                            color: _selectedOption == option
+                                ? Theme.of(context).colorScheme.primary
+                                : null,
                           ),
-                      ],
-                    ),
+                          onTap: () => setState(() => _selectedOption = option),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   TextField(
