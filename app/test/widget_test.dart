@@ -7,8 +7,9 @@ void main() {
     setupLocator();
   });
 
-  testWidgets('shows the focus spike screen', (tester) async {
+  testWidgets('shows login screen when unauthenticated', (tester) async {
     await tester.pumpWidget(const EvalioApp());
-    expect(find.text('Spike T04 - Focus / FLAG_SECURE'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Login — à implémenter'), findsOneWidget);
   });
 }

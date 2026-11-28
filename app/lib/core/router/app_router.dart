@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/focus/presentation/focus_test_screen.dart';
+
 /// Configuration du router avec garde d'authentification.
 ///
 /// [isAuthenticated] doit retourner true si un token d'accès valide est présent.
@@ -27,6 +29,10 @@ class AppRouter {
         GoRoute(
           path: '/courses',
           builder: (context, state) => const _PlaceholderScreen('Courses'),
+        ),
+        GoRoute(
+          path: '/focus-test',
+          builder: (context, state) => const FocusTestScreen(),
         ),
       ],
     );
