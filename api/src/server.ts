@@ -1,7 +1,46 @@
 import mongoose from 'mongoose';
-import { createApp } from './app.js';
-import { loadEnv } from './config/env.js';
+import 'dotenv/config';
+import express, { Request, Response, NextFunction } from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import { connectDB } from './config/db.js';
+import { errorHandler } from './modules/api-validation.js';
+import { applyRateLimiters } from './middleware/rate-limit.middleware.js';
+import apiRoutes from './routes/api.routes.js';
 
-const env = loadEnv();
-await mongoose.connect(env.MONGODB_URI);
-createApp().listen(env.PORT, () => console.log(`API listening on port ${env.PORT}`));
+const app = express();
+
+// --- Middleware ---
+app.use(helmet());
+app.use(cors());
+app.use(express.json({ limit: '10kb' }));
+
+// --- Rate Limiting ---
+applyRateLimiters(app);
+
+// --- Database ---
+connectDB();
+
+// --- Routes ---
+app.use('/api/v1', apiRoutes);
+
+// --- Global error handler ---
+app.use(errorHandler);
+
+// --- 404 handler ---
+app.use((req: Request, res: Response) => {
+  res.status(404).json({
+    error: {
+      code: 'NOT_FOUND',
+      message: 'Route not found',
+    },
+  });
+});
+
+// --- Start Server ---
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`API running on port ${PORT}`);
+});
+
+export { app };
