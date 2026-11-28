@@ -10,6 +10,6 @@ void main() {
   testWidgets('shows login screen when unauthenticated', (tester) async {
     await tester.pumpWidget(const EvalioApp());
     await tester.pumpAndSettle();
-    expect(find.text('Login — à implémenter'), findsOneWidget);
+    expect(find.text('Content de vous revoir'), findsOneWidget);
   });
 }
