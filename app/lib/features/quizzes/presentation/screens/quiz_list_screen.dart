@@ -79,7 +79,7 @@ class _QuizListScreenState extends State<QuizListScreen> {
                     subtitle: Text(quiz.status),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push(
-                      '/courses/${widget.courseId}/quizzes/${quiz.id}/attempt',
+                      '/courses/${widget.courseId}/quizzes/${quiz.id}/rules',
                     ),
                   ),
                 );
