@@ -3,7 +3,7 @@
 **Date :** 28 novembre 2026  
 **Destinataires :** Ramatou (Team Lead), Israël (API Lead), Mathias (App Lead), Odiane (Quality Lead), Esther (Product / UX Lead).  
 **Destination :** document de répartition de travail, à partager tel quel avec l'équipe.  
-**Branche :** `dev`, HEAD `07afd66` (worktree `/tmp/opencode/inventaire-worktree`).
+**Branche :** `dev`. **État vérifié :** `07afd66` (worktree `/tmp/opencode/inventaire-worktree`). La publication a intégré la PR #20 (`b5b9498`), qui ne modifie que `api/tsconfig.json` : aucun constat du document n'est affecté.
 
 ## 1. Objet
 
