@@ -39,5 +39,31 @@ Production image: `docker build --target runtime -t evalio-api api` (non-root, b
 ## Endpoints
 See the [API contract](docs/06-api-contract.md).
 
-## Test accounts and known limitations
-To come with the seed script (one account per role: student, teacher, admin, super administrator). Software cannot prevent the use of a second device.
+## Demo seed (T30)
+From `api/`, configure these variables in the untracked `api/.env` file:
+
+```dotenv
+NODE_ENV=development
+MONGODB_URI=<local MongoDB URI>
+ALLOW_SEED=true
+SEED_PASSWORD=<at least 10 characters>
+SEED_PLAINTEXT_PASSWORDS=true
+```
+
+Run the seed from `api/`:
+
+```bash
+npm run seed
+```
+
+`SEED_PLAINTEXT_PASSWORDS` is a temporary safeguard for a local database only. The API still stores and compares passwords in plaintext; Argon2id support remains to be implemented. Do not use this seed mode with production data.
+
+### Test accounts
+| Role | Email |
+|---|---|
+| Student | amina.test@example.org |
+| Teacher | t.ouedraogo@example.org |
+| Admin | admin.lycee@example.org |
+| Super administrator | super.admin@example.org |
+
+Software cannot prevent the use of a second device.
