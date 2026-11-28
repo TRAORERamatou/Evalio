@@ -53,8 +53,9 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
     };
 
     next();
-  } catch (error: any) {
-    if (error.name === 'JsonWebTokenError') {
+  } catch (error: unknown) {
+    const errName = (error as { name?: string })?.name;
+    if (errName === 'JsonWebTokenError') {
       return res.status(401).json({
         error: {
           code: 'AUTH_ERROR',
@@ -63,7 +64,8 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
       });
     }
 
-    if (error.name === 'TokenExpiredError') {
+    const errName2 = (error as { name?: string })?.name;
+    if (errName2 === 'TokenExpiredError') {
       return res.status(401).json({
         error: {
           code: 'AUTH_ERROR',
@@ -75,7 +77,7 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
     return res.status(500).json({
       error: {
         code: 'INTERNAL_SERVER_ERROR',
-        message: error.message,
+        message: (error as { message?: string })?.message ?? 'Invalid token.',
       },
     });
   }

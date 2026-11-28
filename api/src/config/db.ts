@@ -31,8 +31,9 @@ export const connectDB = async () => {
     });
 
     return conn;
-  } catch (error: any) {
-    console.error(`MongoDB connection error: ${error.message}`);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error(`MongoDB connection error: ${msg}`);
     process.exit(1);
   }
 };

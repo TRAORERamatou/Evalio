@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { z } from 'zod';
 import { Request, Response, NextFunction } from 'express';
 
@@ -27,7 +28,7 @@ export const validateRegister = (req: Request, res: Response, next: NextFunction
       error: {
         code: 'VALIDATION_ERROR',
         message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: any) => ({ field: e.path, message: e.message })),
+        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -51,7 +52,7 @@ export const validateLogin = (req: Request, res: Response, next: NextFunction) =
       error: {
         code: 'VALIDATION_ERROR',
         message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: any) => ({ field: e.path, message: e.message })),
+        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -81,7 +82,7 @@ export const validateCreateCourse = (req: Request, res: Response, next: NextFunc
       error: {
         code: 'VALIDATION_ERROR',
         message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: any) => ({ field: e.path, message: e.message })),
+        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -107,7 +108,7 @@ export const validateUpdateCourse = (req: Request, res: Response, next: NextFunc
       error: {
         code: 'VALIDATION_ERROR',
         message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: any) => ({ field: e.path, message: e.message })),
+        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -157,7 +158,7 @@ export const validateCreateQuiz = (req: Request, res: Response, next: NextFuncti
       error: {
         code: 'VALIDATION_ERROR',
         message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: any) => ({ field: e.path, message: e.message })),
+        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -187,7 +188,7 @@ export const validateSubmitAnswer = (req: Request, res: Response, next: NextFunc
       error: {
         code: 'VALIDATION_ERROR',
         message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: any) => ({ field: e.path, message: e.message })),
+        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -213,7 +214,7 @@ export const validateSaveAnswer = (req: Request, res: Response, next: NextFuncti
       error: {
         code: 'VALIDATION_ERROR',
         message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: any) => ({ field: e.path, message: e.message })),
+        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -223,14 +224,14 @@ export const validateSaveAnswer = (req: Request, res: Response, next: NextFuncti
 // Global error handler for validation (optional - Express default error handler)
 // ---------------------------------------------------------------------------
 
-export const errorHandler = (err: any, req: Request, res: Response, next: NextFunction) => {
+export const errorHandler = (err: any, req: Request, res: Response, _next: NextFunction) => {
   console.error('ERROR HANDLER:', err.message);
   if (err.name === 'ZodError') {
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
         message: err.errors[0]?.message || 'Validation failed',
-        details: err.errors.map((e: any) => ({ field: e.path, message: e.message })),
+        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   } else {

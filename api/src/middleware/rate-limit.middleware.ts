@@ -1,4 +1,5 @@
 import rateLimit from 'express-rate-limit';
+import type { Express } from 'express';
 
 // --- Rate Limiter Configurations ---
 
@@ -59,7 +60,7 @@ export const courseLimiter = rateLimit({
 });
 
 // Apply rate limiters to routes
-export const applyRateLimiters = (app: express.Express) => {
+export const applyRateLimiters = (app: Express) => {
   // General API limiter (applied to all routes)
   app.use('/api/v1/', generalLimiter);
   

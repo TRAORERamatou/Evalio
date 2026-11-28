@@ -1,6 +1,4 @@
-import mongoose from 'mongoose';
-import 'dotenv/config';
-import express, { Request, Response, NextFunction } from 'express';
+import express, { Request, Response } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import { connectDB } from './config/db.js';

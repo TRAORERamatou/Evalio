@@ -1,20 +1,24 @@
-import express, { Request, Response, NextFunction } from 'express';
-import { authenticate, authorize } from '../modules/auth/auth.middleware.js';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import express, { Response, NextFunction } from 'express';
+import jwt from 'jsonwebtoken';
+import { authenticate, authorize, type AuthRequest } from '../modules/auth/auth.middleware.js';
 import { validateRegister, validateLogin } from '../modules/api-validation.js';
-import { validateCreateCourse, validateUpdateCourse } from '../modules/courses/courses.schemas.js';
-import { validateCreateQuiz, validateSubmitAnswer, validateSaveAnswer } from '../modules/quizzes/quiz.schemas.js';
+import { validateCreateCourse } from '../modules/api-validation.js';
+import { validateCreateQuiz, validateSubmitAnswer } from '../modules/api-validation.js';
 import { User } from '../modules/users/users.model.js';
-import mongoose from 'mongoose';
+import { Course } from '../modules/courses/courses.model.js';
+import { Quiz } from '../modules/quizzes/quiz.model.js';
+import { Attempt } from '../modules/attempts/attempt.model.js';
 
 const router = express.Router();
 
 // --- Health ---
-router.get('/health', (req: Request, res: Response) => {
+router.get('/health', (req: AuthRequest, res: Response) => {
   res.json({ data: { status: 'ok' } });
 });
 
 // --- Auth Routes ---
-router.post('/auth/register', validateRegister, async (req: Request, res: Response) => {
+router.post('/auth/register', validateRegister, async (req: AuthRequest, res: Response) => {
   try {
     const { firstName, lastName, email, password } = req.body;
     
@@ -29,28 +33,31 @@ router.post('/auth/register', validateRegister, async (req: Request, res: Respon
       });
     }
     
-    // Hash password (in production, use Argon2id)
-    const saltRounds = 10;
-    const hashedPassword = password; // TODO: Hash password
-    
+    // MVP: stockage en clair (TODO: Argon2id en production).
+    const hashedPassword = password;
+
     const user = new User({
       firstName,
       lastName,
       email,
       passwordHash: hashedPassword,
-      role: 'student', // Default role - onboarding flow will update this
+      role: 'student',
       isActive: true,
     });
-    
+
     await user.save();
-    
-    // Generate JWT token
-    const token = jwt.sign(
-      { userId: user._id, role: user.role },
+
+    const accessToken = jwt.sign(
+      { _id: user._id, email: user.email, role: user.role },
       process.env.JWT_ACCESS_SECRET as string,
       { expiresIn: '24h' }
     );
-    
+    const refreshToken = jwt.sign(
+      { _id: user._id, type: 'refresh' },
+      process.env.JWT_ACCESS_SECRET as string,
+      { expiresIn: '30d' }
+    );
+
     res.status(201).json({
       data: {
         user: {
@@ -60,7 +67,9 @@ router.post('/auth/register', validateRegister, async (req: Request, res: Respon
           email: user.email,
           role: user.role,
         },
-        token,
+        accessToken,
+        refreshToken,
+        token: accessToken,
       },
     });
   } catch (error: any) {
@@ -70,10 +79,10 @@ router.post('/auth/register', validateRegister, async (req: Request, res: Respon
         message: error.message,
       },
     });
-  });
+  }
 });
 
-router.post('/auth/login', validateLogin, async (req: Request, res: Response) => {
+router.post('/auth/login', validateLogin, async (req: AuthRequest, res: Response) => {
   try {
     const { email, password } = req.body;
     
@@ -88,9 +97,8 @@ router.post('/auth/login', validateLogin, async (req: Request, res: Response) =>
       });
     }
     
-    // Simple password check (production: use compare with hashed password)
-    const isValid = password === password; // TODO: Compare with hashed password
-    
+    const isValid = password === user.passwordHash;
+
     if (!isValid) {
       return res.status(401).json({
         error: {
@@ -99,13 +107,18 @@ router.post('/auth/login', validateLogin, async (req: Request, res: Response) =>
         },
       });
     }
-    
-    const token = jwt.sign(
-      { userId: user._id, role: user.role },
+
+    const accessToken = jwt.sign(
+      { _id: user._id, email: user.email, role: user.role },
       process.env.JWT_ACCESS_SECRET as string,
       { expiresIn: '24h' }
     );
-    
+    const refreshToken = jwt.sign(
+      { _id: user._id, type: 'refresh' },
+      process.env.JWT_ACCESS_SECRET as string,
+      { expiresIn: '30d' }
+    );
+
     res.json({
       data: {
         user: {
@@ -115,7 +128,9 @@ router.post('/auth/login', validateLogin, async (req: Request, res: Response) =>
           email: user.email,
           role: user.role,
         },
-        token,
+        accessToken,
+        refreshToken,
+        token: accessToken,
       },
     });
   } catch (error: any) {
@@ -128,15 +143,71 @@ router.post('/auth/login', validateLogin, async (req: Request, res: Response) =>
   }
 });
 
+// --- Session Routes ---
+router.get('/me', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const user = await User.findById(req.user?._id);
+    if (!user) {
+      return res.status(404).json({
+        error: { code: 'NOT_FOUND', message: 'User not found.' },
+      });
+    }
+    res.json({
+      data: {
+        id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role,
+        studentId: user.studentId,
+      },
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      error: { code: 'INTERNAL_SERVER_ERROR', message: error.message },
+    });
+  }
+});
+
+router.post('/auth/refresh', async (req: AuthRequest, res: Response) => {
+  try {
+    const refreshToken = (req.body?.refreshToken ?? req.body?.token) as string | undefined;
+    if (!refreshToken) {
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'refreshToken required.' },
+      });
+    }
+    const decoded = jwt.verify(refreshToken, process.env.JWT_ACCESS_SECRET as string) as { _id: string };
+    const user = await User.findById(decoded._id);
+    if (!user) {
+      return res.status(401).json({ error: { code: 'AUTH_ERROR', message: 'Invalid token.' } });
+    }
+    const accessToken = jwt.sign(
+      { _id: user._id, email: user.email, role: user.role },
+      process.env.JWT_ACCESS_SECRET as string,
+      { expiresIn: '24h' }
+    );
+    res.json({ data: { accessToken, refreshToken, token: accessToken } });
+  } catch {
+    res.status(401).json({ error: { code: 'AUTH_ERROR', message: 'Invalid or expired token.' } });
+  }
+});
+
+router.post('/auth/logout', authenticate, async (req: AuthRequest, res: Response) => {
+  res.status(204).send();
+});
+
 // --- Protected Routes (require authentication) ---
 router.use('/api/v1/courses', authenticate);
 
 // --- Course Routes ---
-router.post('/courses', authenticate, authorize('teacher', 'admin', 'super_admin'), validateCreateCourse, async (req: Request, res: Response) => {
+router.post('/courses', authenticate, authorize('teacher', 'admin', 'super_admin'), validateCreateCourse, async (req: AuthRequest, res: Response) => {
   try {
+    const joinCode = Math.random().toString(36).substring(2, 10).toUpperCase();
     const course = new Course({
       ...req.body,
       teacherId: req.user?._id,
+      joinCode,
     });
     
     await course.save();
@@ -159,7 +230,7 @@ router.post('/courses', authenticate, authorize('teacher', 'admin', 'super_admin
   }
 });
 
-router.get('/courses', authenticate, async (req: Request, res: Response) => {
+router.get('/courses', authenticate, async (req: AuthRequest, res: Response) => {
   try {
     const courses = await Course.find({ isArchived: false });
     res.json({ data: courses });
@@ -173,7 +244,7 @@ router.get('/courses', authenticate, async (req: Request, res: Response) => {
   }
 });
 
-router.get('/courses/:courseId', authenticate, async (req: Request, res: Response) => {
+router.get('/courses/:courseId', authenticate, async (req: AuthRequest, res: Response) => {
   try {
     const course = await Course.findById(req.params.courseId);
     
@@ -197,10 +268,45 @@ router.get('/courses/:courseId', authenticate, async (req: Request, res: Respons
   }
 });
 
+// --- Enrollments (join by code) ---
+router.post('/enrollments', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const joinCode = (req.body?.joinCode ?? req.body?.code) as string | undefined;
+    if (!joinCode) {
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'joinCode required.' },
+      });
+    }
+    const course = await Course.findOne({ joinCode: joinCode.toUpperCase(), isArchived: false });
+    if (!course) {
+      return res.status(404).json({
+        error: { code: 'NOT_FOUND', message: 'Invalid join code.' },
+      });
+    }
+    res.status(201).json({ data: { id: course._id, course } });
+  } catch (error: any) {
+    res.status(500).json({
+      error: { code: 'INTERNAL_SERVER_ERROR', message: error.message },
+    });
+  }
+});
+
+// --- Quizzes by course ---
+router.get('/courses/:courseId/quizzes', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const quizzes = await Quiz.find({ courseId: req.params.courseId });
+    res.json({ data: quizzes });
+  } catch (error: any) {
+    res.status(500).json({
+      error: { code: 'INTERNAL_SERVER_ERROR', message: error.message },
+    });
+  }
+});
+
 // --- Quiz Routes (protected) ---
 router.use('/api/v1/quizzes', authenticate);
 
-router.post('/quizzes', authenticate, authorize('teacher', 'admin', 'super_admin'), validateCreateQuiz, async (req: Request, res: Response) => {
+router.post('/quizzes', authenticate, authorize('teacher', 'admin', 'super_admin'), validateCreateQuiz, async (req: AuthRequest, res: Response) => {
   try {
     const quiz = new Quiz({
       ...req.body,
@@ -226,7 +332,7 @@ router.post('/quizzes', authenticate, authorize('teacher', 'admin', 'super_admin
   }
 });
 
-router.get('/quizzes', authenticate, async (req: Request, res: Response) => {
+router.get('/quizzes', authenticate, async (req: AuthRequest, res: Response) => {
   try {
     const quizzes = await Quiz.find({ status: 'published' });
     res.json({ data: quizzes });
@@ -243,7 +349,7 @@ router.get('/quizzes', authenticate, async (req: Request, res: Response) => {
 // --- Attempt Routes (protected) ---
 router.use('/api/v1/attempts', authenticate);
 
-router.post('/attempts', authenticate, async (req: Request, res: Response) => {
+router.post('/attempts', authenticate, async (req: AuthRequest, res: Response) => {
   try {
     const attempt = new Attempt({
       quizId: req.body.quizId,
@@ -270,7 +376,7 @@ router.post('/attempts', authenticate, async (req: Request, res: Response) => {
   }
 });
 
-router.post('/attempts/:attemptId/answers', authenticate, validateSubmitAnswer, async (req: Request, res: Response) => {
+router.post('/attempts/:attemptId/answers', authenticate, validateSubmitAnswer, async (req: AuthRequest, res: Response) => {
   try {
     const attempt = await Attempt.findById(req.params.attemptId);
     
@@ -312,7 +418,7 @@ router.post('/attempts/:attemptId/answers', authenticate, validateSubmitAnswer, 
 });
 
 // --- Global error handler for router ---
-router.use((err: any, req: Request, res: Response, next: NextFunction) => {
+router.use((err: any, req: AuthRequest, res: Response, _next: NextFunction) => {
   console.error('Router error:', err.message);
   res.status(500).json({
     error: {

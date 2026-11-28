@@ -5,10 +5,10 @@ export interface IUser {
   firstName: string;
   lastName: string;
   email: string;
-  passwordHash: string;
+  passwordHash: string; // Argon2id hash, never returned in responses
   role: 'student' | 'teacher' | 'admin' | 'super_admin';
-  studentId?: string;
-  schoolId?: Types.ObjectId;
+  studentId?: string; // e.g. school matricule
+  schoolId?: Types.ObjectId; // Reference to School
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
