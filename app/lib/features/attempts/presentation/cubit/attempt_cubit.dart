@@ -59,11 +59,19 @@ class AttemptCubit extends Cubit<AttemptState> {
     }
   }
 
-  /// Soumission locale (l'API n'a pas encore d'endpoint /submit).
-  void submit() {
+  /// Soumet la tentative via l'API.
+  Future<void> submit() async {
     Attempt? attempt;
     if (state is AttemptReady) attempt = (state as AttemptReady).attempt;
     if (state is AttemptSaved) attempt = (state as AttemptSaved).attempt;
-    if (attempt != null) emit(AttemptSubmitted(attempt));
+    if (attempt == null) return;
+    try {
+      final submitted = await _repository.submit(attempt.id);
+      emit(AttemptSubmitted(submitted));
+    } on ApiException catch (e) {
+      emit(AttemptFailure(e.failure));
+    } catch (e) {
+      emit(AttemptFailure(ServerFailure(message: e.toString())));
+    }
   }
 }

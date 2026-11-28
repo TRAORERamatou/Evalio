@@ -9,6 +9,9 @@ abstract class AttemptRepository {
   });
 
   /// Sauvegarde une réponse (optimiste).
+  /// Soumet la tentative.
+  Future<Attempt> submit(String attemptId);
+
   Future<Attempt> saveAnswer({
     required String attemptId,
     String? questionId,

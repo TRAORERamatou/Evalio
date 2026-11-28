@@ -26,6 +26,17 @@ class AttemptRepositoryImpl implements AttemptRepository {
   }
 
   @override
+  Future<Attempt> submit(String attemptId) async {
+    try {
+      return await _remote.submit(attemptId);
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw ApiException(ServerFailure(message: e.toString()));
+    }
+  }
+
+  @override
   Future<Attempt> saveAnswer({
     required String attemptId,
     String? questionId,

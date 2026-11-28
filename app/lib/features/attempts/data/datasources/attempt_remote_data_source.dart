@@ -72,4 +72,16 @@ class AttemptRemoteDataSource {
       throw _toApiException(e);
     }
   }
+
+  /// Soumet la tentative (POST /attempts/:id/submit).
+  Future<Attempt> submit(String attemptId) async {
+    try {
+      final response = await (await _dio).post(
+        ApiEndpoints.attemptSubmit(attemptId),
+      );
+      return _parse(_unwrap(response.data));
+    } catch (e) {
+      throw _toApiException(e);
+    }
+  }
 }

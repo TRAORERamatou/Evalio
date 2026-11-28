@@ -19,4 +19,5 @@ abstract final class ApiEndpoints {
   // Attempts
   static const String attempts = '/attempts';
   static String attemptAnswers(String id) => '/attempts/$id/answers';
+  static String attemptSubmit(String id) => '/attempts/$id/submit';
 }

@@ -63,12 +63,15 @@ void main() {
     ]);
   });
 
-  test('submit → Submitted (local, sans endpoint API)', () async {
+  test('submit → Submitted via API', () async {
+    const submitted = Attempt(id: 'a1', status: 'submitted');
     when(() => repo.startAttempt(quizId: 'q1', courseId: 'c1'))
         .thenAnswer((_) async => attempt);
+    when(() => repo.submit('a1')).thenAnswer((_) async => submitted);
     await cubit.start(quizId: 'q1', courseId: 'c1');
-    cubit.submit();
-    expect(cubit.state, const AttemptSubmitted(attempt));
+    await cubit.submit();
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state, const AttemptSubmitted(submitted));
   });
 
   test('start erreur → Failure', () async {
