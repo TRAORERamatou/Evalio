@@ -107,6 +107,44 @@ describe('T26 — Grading, deliberation, release & grade revisions', () => {
     expect(resTeacherB.body.error.code).toBe('NOT_FOUND');
   });
 
+  it('T08 — denies students and non-owner teachers on every grading endpoint', async () => {
+    mocks.attemptFindById.mockResolvedValue({
+      _id: attemptId,
+      quizId,
+      courseId,
+      status: 'graded',
+      answers: [{ questionId: writtenQuestionId, awarded: 350, savedAt: new Date() }],
+      save: vi.fn().mockResolvedValue(undefined),
+    });
+    mocks.quizFindById.mockResolvedValue({
+      _id: quizId,
+      courseId,
+      status: 'closed',
+      settings: { release: 'after_deliberation' },
+      save: vi.fn().mockResolvedValue(undefined),
+    });
+
+    const endpoints = [
+      () =>
+        request(app)
+          .patch(`/api/v1/attempts/${attemptId}/grades/${writtenQuestionId}`)
+          .send({ awarded: 200, reason: 'Adjustment' }),
+      () => request(app).get(`/api/v1/attempts/${attemptId}/revisions`),
+      () => request(app).post(`/api/v1/quizzes/${quizId}/deliberate`),
+      () => request(app).post(`/api/v1/quizzes/${quizId}/release`),
+    ];
+
+    for (const call of endpoints) {
+      const asStudent = await call().set('Authorization', `Bearer ${studentToken}`);
+      expect(asStudent.status).toBe(403);
+      expect(asStudent.body.error.code).toBe('AUTH_ERROR');
+
+      const asOtherTeacher = await call().set('Authorization', `Bearer ${teacherBToken}`);
+      expect(asOtherTeacher.status).toBe(404);
+      expect(asOtherTeacher.body.error.code).toBe('NOT_FOUND');
+    }
+  });
+
   it('T10 — PATCH grade updates score, status and appends a grade revision', async () => {
     const saveAttempt = vi.fn().mockResolvedValue(undefined);
     mocks.attemptFindById.mockResolvedValue({
