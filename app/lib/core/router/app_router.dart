@@ -3,6 +3,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/courses/presentation/screens/course_list_screen.dart';
 import '../../features/courses/presentation/screens/join_course_screen.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../../features/auth/presentation/screens/invitation_screen.dart';
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/profile_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/attempts/presentation/screens/attempt_screen.dart';
 import '../../features/quizzes/presentation/screens/quiz_list_screen.dart';
 import '../../features/focus/presentation/focus_test_screen.dart';
@@ -20,7 +25,9 @@ class AppRouter {
       refreshListenable: refreshListenable,
       redirect: (context, state) {
         final loggingIn = state.matchedLocation == '/login' ||
-            state.matchedLocation == '/register';
+            state.matchedLocation == '/register' ||
+            state.matchedLocation == '/forgot-password' ||
+            state.matchedLocation.startsWith('/invite');
         if (!isAuthenticated() && !loggingIn) return '/login';
         if (isAuthenticated() && loggingIn) return '/courses';
         return null;
@@ -28,11 +35,43 @@ class AppRouter {
       routes: [
         GoRoute(
           path: '/login',
-          builder: (context, state) => const _PlaceholderScreen('Login'),
+          builder: (context, state) => const LoginScreen(),
         ),
         GoRoute(
           path: '/register',
-          builder: (context, state) => const _PlaceholderScreen('Register'),
+          builder: (context, state) => const RegisterScreen(),
+        ),
+        GoRoute(
+          path: '/forgot-password',
+          builder: (context, state) => const ForgotPasswordScreen(),
+        ),
+        GoRoute(
+          path: '/invite/:token',
+          builder: (context, state) => InvitationScreen(
+            token: state.pathParameters['token'],
+          ),
+        ),
+        GoRoute(
+          path: '/profile',
+          builder: (context, state) => const ProfileScreen(),
+        ),
+        GoRoute(
+          path: '/help',
+          builder: (context, state) =>
+              const _PlaceholderScreen('Guide & assistance'),
+        ),
+        GoRoute(
+          path: '/history',
+          builder: (context, state) => const _PlaceholderScreen('Historique'),
+        ),
+        GoRoute(
+          path: '/notifications',
+          builder: (context, state) =>
+              const _PlaceholderScreen('Notifications'),
+        ),
+        GoRoute(
+          path: '/appeals',
+          builder: (context, state) => const _PlaceholderScreen('Réclamations'),
         ),
         GoRoute(
           path: '/courses',
