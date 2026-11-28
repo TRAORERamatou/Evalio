@@ -28,7 +28,7 @@ export interface IAttemptAnswer {
   text?: string; // For written answers
   savedAt: Date;
   clientSeq?: number;
-  awarded?: boolean;
+  awarded?: number; // Awarded points in hundredths (undefined = ungraded)
   comment?: string;
 }
 
@@ -80,7 +80,7 @@ const AttemptSchema = new Schema<IAttempt>(
           text: { type: String },
           savedAt: { type: Date, default: Date.now },
           clientSeq: { type: Number },
-          awarded: { type: Boolean, default: false },
+          awarded: { type: Number, min: 0 },
           comment: { type: String },
         },
       ],

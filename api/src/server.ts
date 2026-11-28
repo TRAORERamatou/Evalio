@@ -4,6 +4,7 @@ import cors from 'cors';
 import { connectDB } from './config/db.js';
 import { errorHandler } from './modules/api-validation.js';
 import { applyRateLimiters } from './middleware/rate-limit.middleware.js';
+import { gradingRouter } from './modules/grading/grading.routes.js';
 import apiRoutes from './routes/api.routes.js';
 
 const app = express();
@@ -20,6 +21,7 @@ applyRateLimiters(app);
 connectDB();
 
 // --- Routes ---
+app.use('/api/v1', gradingRouter);
 app.use('/api/v1', apiRoutes);
 
 // --- Global error handler ---
