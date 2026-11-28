@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/courses/presentation/screens/course_list_screen.dart';
+import '../../features/courses/presentation/screens/join_course_screen.dart';
 import '../../features/focus/presentation/focus_test_screen.dart';
 
 /// Configuration du router avec garde d'authentification.
@@ -32,7 +34,11 @@ class AppRouter {
         ),
         GoRoute(
           path: '/courses',
-          builder: (context, state) => const _PlaceholderScreen('Courses'),
+          builder: (context, state) => const CourseListScreen(),
+        ),
+        GoRoute(
+          path: '/courses/join',
+          builder: (context, state) => const JoinCourseScreen(),
         ),
         GoRoute(
           path: '/focus-test',
