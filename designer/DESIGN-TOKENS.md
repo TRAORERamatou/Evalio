@@ -23,7 +23,7 @@ Méthode : comptage des couleurs dominantes sur chaque frame (PIL) + lecture vis
 | Erreur (fond) | `#FFF0EF` / `#FDECEC` | SH-02, ST-02 |
 | Erreur (texte) | `#BA1A1A` | Bannière SH-02 |
 | Vert foncé (bannière) | `#4D644B` | SH-04 |
-| Vert foncé (texte lien) | `[À CONFIRMER — Dev Mode CSS]` | « Mot de passe oublié ? » SH-02 |
+| Vert foncé (texte lien) | `#3B6A00` | « Mot de passe oublié ? » SH-02 (extrait des pixels) |
 
 ## Observations de mise en page (SH-02 @2x = 780 × 1767 → 390 × 883 en 1x)
 
