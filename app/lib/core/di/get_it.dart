@@ -5,6 +5,10 @@ import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/courses/data/datasources/course_local_data_source.dart';
+import '../../features/courses/data/datasources/course_remote_data_source.dart';
+import '../../features/courses/data/repositories/course_repository_impl.dart';
+import '../../features/courses/domain/repositories/course_repository.dart';
 import '../../features/focus/data/android_focus_monitor.dart';
 import '../../features/focus/domain/focus_monitor.dart';
 import '../network/dio_client.dart';
@@ -47,6 +51,22 @@ void setupLocator() {
     () => AuthBloc(
       repository: getIt<AuthRepository>(),
       local: getIt<AuthLocalDataSource>(),
+    ),
+  );
+
+  // Feature : courses — sources de données
+  getIt.registerLazySingleton<CourseRemoteDataSource>(
+    () => CourseRemoteDataSource(),
+  );
+  getIt.registerLazySingleton<CourseLocalDataSource>(
+    () => CourseLocalDataSource(),
+  );
+
+  // Feature : courses — dépôt
+  getIt.registerLazySingleton<CourseRepository>(
+    () => CourseRepositoryImpl(
+      remote: getIt<CourseRemoteDataSource>(),
+      local: getIt<CourseLocalDataSource>(),
     ),
   );
 }
