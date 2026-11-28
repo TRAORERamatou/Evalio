@@ -19,8 +19,8 @@ class CourseListBloc extends Bloc<CourseListEvent, CourseListState> {
   List<Course> _current = <Course>[];
 
   CourseListBloc({required CourseRepository repository})
-    : _repository = repository,
-      super(const CourseListInitial()) {
+      : _repository = repository,
+        super(const CourseListInitial()) {
     on<CourseListRequested>(_onRequested);
     on<CourseListNextPage>(_onNextPage);
     on<CourseListRefresh>(_onRefresh);

@@ -13,9 +13,9 @@ class JoinCourseCubit extends Cubit<JoinCourseState> {
   JoinCourseCubit({
     required CourseRepository repository,
     void Function()? onJoined,
-  }) : _repository = repository,
-       _onJoined = onJoined,
-       super(const JoinCourseInitial());
+  })  : _repository = repository,
+        _onJoined = onJoined,
+        super(const JoinCourseInitial());
 
   Future<void> join(String code) async {
     emit(const JoinCourseSubmitting());
@@ -25,9 +25,8 @@ class JoinCourseCubit extends Cubit<JoinCourseState> {
       _onJoined?.call();
     } else {
       final raw = (result as FailureResult<dynamic>).failure;
-      final failure = raw is Failure
-          ? raw
-          : ServerFailure(message: raw.toString());
+      final failure =
+          raw is Failure ? raw : ServerFailure(message: raw.toString());
       emit(JoinCourseFailure(failure));
     }
   }
