@@ -1,0 +1,3 @@
+L'image Figma `Overview_firsts_screens_mobile.png` n'était pas présente dans l'archive projet fournie.
+Les trois images dans `05-app-screenshots/` sont des maquettes conceptuelles reconstruites à partir de `docs/07-ux.md`.
+Pour des captures fidèles à l'interface finale, remplacer ces maquettes après export depuis Figma ou capture de l'application.
