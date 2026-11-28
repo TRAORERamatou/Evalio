@@ -1,4 +1,4 @@
-/// Chemins des endpoints d'authentification selon le contrat API.
+/// Chemins des endpoints de l'API Evalio (contrat v1).
 abstract final class ApiEndpoints {
   // Auth
   static const String register = '/auth/register';
@@ -12,4 +12,11 @@ abstract final class ApiEndpoints {
   static String course(String id) => '/courses/$id';
   static const String enrollments = '/enrollments';
   static String courseQuizzes(String id) => '/courses/$id/quizzes';
+
+  // Quizzes
+  static const String quizzes = '/quizzes';
+
+  // Attempts
+  static const String attempts = '/attempts';
+  static String attemptAnswers(String id) => '/attempts/$id/answers';
 }

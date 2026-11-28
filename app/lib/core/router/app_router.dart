@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/courses/presentation/screens/course_list_screen.dart';
 import '../../features/courses/presentation/screens/join_course_screen.dart';
+import '../../features/attempts/presentation/screens/attempt_screen.dart';
+import '../../features/quizzes/presentation/screens/quiz_list_screen.dart';
 import '../../features/focus/presentation/focus_test_screen.dart';
 
 /// Configuration du router avec garde d'authentification.
@@ -39,6 +41,18 @@ class AppRouter {
         GoRoute(
           path: '/courses/join',
           builder: (context, state) => const JoinCourseScreen(),
+        ),
+        GoRoute(
+          path: '/courses/:courseId/quizzes',
+          builder: (context, state) =>
+              QuizListScreen(courseId: state.pathParameters['courseId'] ?? ''),
+        ),
+        GoRoute(
+          path: '/courses/:courseId/quizzes/:quizId/attempt',
+          builder: (context, state) => AttemptScreen(
+            courseId: state.pathParameters['courseId'] ?? '',
+            quizId: state.pathParameters['quizId'] ?? '',
+          ),
         ),
         GoRoute(
           path: '/focus-test',
