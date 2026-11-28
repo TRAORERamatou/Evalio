@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/get_it.dart';
 import '../../../../core/widgets/error_view.dart';
@@ -75,115 +76,126 @@ class _AttemptScreenState extends State<AttemptScreen> {
       value: _cubit,
       child: Scaffold(
         appBar: AppBar(title: const Text('Tentative')),
-        body: BlocBuilder<AttemptCubit, AttemptState>(
-          builder: (context, state) {
-            if (state is AttemptStarting || state is AttemptInitial) {
-              return const LoadingView(message: 'Démarrage de la tentative…');
-            }
+        body: BlocListener<AttemptCubit, AttemptState>(
+          listener: (context, state) {
+            if (state is AttemptSubmitted) context.go('/submitted');
             if (state is AttemptFailure) {
-              return ErrorView(
-                message: state.failure.message,
-                onRetry: () => _cubit.start(
-                  quizId: widget.quizId,
-                  courseId: widget.courseId,
-                ),
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(state.failure.message)),
               );
             }
-            if (state is AttemptSubmitted) {
-              return Center(
+          },
+          child: BlocBuilder<AttemptCubit, AttemptState>(
+            builder: (context, state) {
+              if (state is AttemptStarting || state is AttemptInitial) {
+                return const LoadingView(message: 'Démarrage de la tentative…');
+              }
+              if (state is AttemptFailure) {
+                return ErrorView(
+                  message: state.failure.message,
+                  onRetry: () => _cubit.start(
+                    quizId: widget.quizId,
+                    courseId: widget.courseId,
+                  ),
+                );
+              }
+              if (state is AttemptSubmitted) {
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.check_circle,
+                        size: 64,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(height: 16),
+                      const Text('Tentative soumise'),
+                    ],
+                  ),
+                );
+              }
+
+              Attempt attempt;
+              bool saving = false;
+              if (state is AttemptReady) {
+                attempt = state.attempt;
+              } else if (state is AttemptSaving) {
+                attempt = state.attempt;
+                saving = true;
+              } else if (state is AttemptSaved) {
+                attempt = state.attempt;
+              } else {
+                return const LoadingView();
+              }
+
+              final theme = Theme.of(context);
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(
-                      Icons.check_circle,
-                      size: 64,
-                      color: Theme.of(context).colorScheme.primary,
+                    Row(
+                      children: [
+                        Text('Question 1', style: theme.textTheme.titleMedium),
+                        const Spacer(),
+                        PendingBadge(pending: saving),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    const Text('Choisissez une réponse ou écrivez la vôtre.'),
+                    const SizedBox(height: 16),
+                    Column(
+                      children: [
+                        for (final option in ['A', 'B', 'C'])
+                          ListTile(
+                            title: Text('Option $option'),
+                            leading: Icon(
+                              _selectedOption == option
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_unchecked,
+                              color: _selectedOption == option
+                                  ? Theme.of(context).colorScheme.primary
+                                  : null,
+                            ),
+                            onTap: () =>
+                                setState(() => _selectedOption = option),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 16),
-                    const Text('Tentative soumise'),
+                    TextField(
+                      controller: _answerController,
+                      decoration: const InputDecoration(
+                        labelText: 'Votre réponse écrite',
+                        border: OutlineInputBorder(),
+                      ),
+                      maxLines: 3,
+                    ),
+                    const SizedBox(height: 24),
+                    FilledButton.icon(
+                      onPressed: saving ? null : () => _save(attempt),
+                      icon: const Icon(Icons.save_outlined),
+                      label: const Text('Enregistrer la réponse'),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => _cubit.submit(),
+                      icon: const Icon(Icons.send_outlined),
+                      label: const Text('Soumettre'),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Statut : ${attempt.status} · Sorties : ${attempt.exitCount}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               );
-            }
-
-            Attempt attempt;
-            bool saving = false;
-            if (state is AttemptReady) {
-              attempt = state.attempt;
-            } else if (state is AttemptSaving) {
-              attempt = state.attempt;
-              saving = true;
-            } else if (state is AttemptSaved) {
-              attempt = state.attempt;
-            } else {
-              return const LoadingView();
-            }
-
-            final theme = Theme.of(context);
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Text('Question 1', style: theme.textTheme.titleMedium),
-                      const Spacer(),
-                      PendingBadge(pending: saving),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  const Text('Choisissez une réponse ou écrivez la vôtre.'),
-                  const SizedBox(height: 16),
-                  Column(
-                    children: [
-                      for (final option in ['A', 'B', 'C'])
-                        ListTile(
-                          title: Text('Option $option'),
-                          leading: Icon(
-                            _selectedOption == option
-                                ? Icons.radio_button_checked
-                                : Icons.radio_button_unchecked,
-                            color: _selectedOption == option
-                                ? Theme.of(context).colorScheme.primary
-                                : null,
-                          ),
-                          onTap: () => setState(() => _selectedOption = option),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _answerController,
-                    decoration: const InputDecoration(
-                      labelText: 'Votre réponse écrite',
-                      border: OutlineInputBorder(),
-                    ),
-                    maxLines: 3,
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: saving ? null : () => _save(attempt),
-                    icon: const Icon(Icons.save_outlined),
-                    label: const Text('Enregistrer la réponse'),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: () => _cubit.submit(),
-                    icon: const Icon(Icons.send_outlined),
-                    label: const Text('Soumettre'),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Statut : ${attempt.status} · Sorties : ${attempt.exitCount}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
+            },
+          ),
         ),
       ),
     );

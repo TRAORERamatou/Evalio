@@ -8,7 +8,10 @@ import '../../features/auth/presentation/screens/invitation_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/profile_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/attempts/presentation/screens/attempt_ended_screen.dart';
 import '../../features/attempts/presentation/screens/attempt_screen.dart';
+import '../../features/attempts/presentation/screens/rules_screen.dart';
+import '../../features/attempts/presentation/screens/submitted_screen.dart';
 import '../../features/quizzes/presentation/screens/quiz_list_screen.dart';
 import '../../features/focus/presentation/focus_test_screen.dart';
 
@@ -87,11 +90,26 @@ class AppRouter {
               QuizListScreen(courseId: state.pathParameters['courseId'] ?? ''),
         ),
         GoRoute(
+          path: '/courses/:courseId/quizzes/:quizId/rules',
+          builder: (context, state) => RulesScreen(
+            courseId: state.pathParameters['courseId'] ?? '',
+            quizId: state.pathParameters['quizId'] ?? '',
+          ),
+        ),
+        GoRoute(
           path: '/courses/:courseId/quizzes/:quizId/attempt',
           builder: (context, state) => AttemptScreen(
             courseId: state.pathParameters['courseId'] ?? '',
             quizId: state.pathParameters['quizId'] ?? '',
           ),
+        ),
+        GoRoute(
+          path: '/attempt-ended',
+          builder: (context, state) => const AttemptEndedScreen(),
+        ),
+        GoRoute(
+          path: '/submitted',
+          builder: (context, state) => const SubmittedScreen(),
         ),
         GoRoute(
           path: '/focus-test',
