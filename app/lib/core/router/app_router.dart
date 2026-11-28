@@ -7,9 +7,13 @@ import '../../features/focus/presentation/focus_test_screen.dart';
 ///
 /// [isAuthenticated] doit retourner true si un token d'accès valide est présent.
 class AppRouter {
-  static GoRouter createRouter({required bool Function() isAuthenticated}) {
+  static GoRouter createRouter({
+    required bool Function() isAuthenticated,
+    Listenable? refreshListenable,
+  }) {
     return GoRouter(
       initialLocation: '/login',
+      refreshListenable: refreshListenable,
       redirect: (context, state) {
         final loggingIn = state.matchedLocation == '/login' ||
             state.matchedLocation == '/register';
