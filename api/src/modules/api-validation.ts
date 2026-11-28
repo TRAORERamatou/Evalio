@@ -27,8 +27,8 @@ export const validateRegister = (req: Request, res: Response, next: NextFunction
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
-        message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
+        message: err.issues[0]?.message || 'Invalid input',
+        details: err.issues.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -51,8 +51,8 @@ export const validateLogin = (req: Request, res: Response, next: NextFunction) =
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
-        message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
+        message: err.issues[0]?.message || 'Invalid input',
+        details: err.issues.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -81,8 +81,8 @@ export const validateCreateCourse = (req: Request, res: Response, next: NextFunc
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
-        message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
+        message: err.issues[0]?.message || 'Invalid input',
+        details: err.issues.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -107,8 +107,8 @@ export const validateUpdateCourse = (req: Request, res: Response, next: NextFunc
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
-        message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
+        message: err.issues[0]?.message || 'Invalid input',
+        details: err.issues.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -157,8 +157,8 @@ export const validateCreateQuiz = (req: Request, res: Response, next: NextFuncti
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
-        message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
+        message: err.issues[0]?.message || 'Invalid input',
+        details: err.issues.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -187,8 +187,8 @@ export const validateSubmitAnswer = (req: Request, res: Response, next: NextFunc
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
-        message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
+        message: err.issues[0]?.message || 'Invalid input',
+        details: err.issues.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -213,8 +213,8 @@ export const validateSaveAnswer = (req: Request, res: Response, next: NextFuncti
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
-        message: err.errors[0]?.message || 'Invalid input',
-        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
+        message: err.issues[0]?.message || 'Invalid input',
+        details: err.issues.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   }
@@ -230,8 +230,8 @@ export const errorHandler = (err: any, req: Request, res: Response, _next: NextF
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
-        message: err.errors[0]?.message || 'Validation failed',
-        details: err.errors.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
+        message: err.issues[0]?.message || 'Validation failed',
+        details: err.issues.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
       },
     });
   } else {
