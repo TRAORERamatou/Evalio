@@ -101,9 +101,9 @@ class _CourseListViewState extends State<CourseListView> {
             return Center(
               child: ErrorView(
                 message: state.failure.message,
-                onRetry: () => context
-                    .read<CourseListBloc>()
-                    .add(const CourseListRequested()),
+                onRetry: () => context.read<CourseListBloc>().add(
+                      const CourseListRequested(),
+                    ),
               ),
             );
           }
@@ -179,6 +179,13 @@ class _CourseListViewState extends State<CourseListView> {
                                     ),
                                   ),
                                 ],
+                              ),
+                              trailing: IconButton(
+                                icon: const Icon(Icons.quiz_outlined),
+                                tooltip: 'Voir les quizzes',
+                                onPressed: () => context.push(
+                                  '/courses/${course.id}/quizzes',
+                                ),
                               ),
                             ),
                           );

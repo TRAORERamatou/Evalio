@@ -9,6 +9,12 @@ import '../../features/courses/data/datasources/course_local_data_source.dart';
 import '../../features/courses/data/datasources/course_remote_data_source.dart';
 import '../../features/courses/data/repositories/course_repository_impl.dart';
 import '../../features/courses/domain/repositories/course_repository.dart';
+import '../../features/attempts/data/datasources/attempt_remote_data_source.dart';
+import '../../features/attempts/data/repositories/attempt_repository_impl.dart';
+import '../../features/attempts/domain/repositories/attempt_repository.dart';
+import '../../features/quizzes/data/datasources/quiz_remote_data_source.dart';
+import '../../features/quizzes/data/repositories/quiz_repository_impl.dart';
+import '../../features/quizzes/domain/repositories/quiz_repository.dart';
 import '../../features/focus/data/android_focus_monitor.dart';
 import '../../features/focus/domain/focus_monitor.dart';
 import '../network/dio_client.dart';
@@ -68,5 +74,21 @@ void setupLocator() {
       remote: getIt<CourseRemoteDataSource>(),
       local: getIt<CourseLocalDataSource>(),
     ),
+  );
+
+  // Feature : quizzes
+  getIt.registerLazySingleton<QuizRemoteDataSource>(
+    () => QuizRemoteDataSource(),
+  );
+  getIt.registerLazySingleton<QuizRepository>(
+    () => QuizRepositoryImpl(remote: getIt<QuizRemoteDataSource>()),
+  );
+
+  // Feature : attempts
+  getIt.registerLazySingleton<AttemptRemoteDataSource>(
+    () => AttemptRemoteDataSource(),
+  );
+  getIt.registerLazySingleton<AttemptRepository>(
+    () => AttemptRepositoryImpl(remote: getIt<AttemptRemoteDataSource>()),
   );
 }
