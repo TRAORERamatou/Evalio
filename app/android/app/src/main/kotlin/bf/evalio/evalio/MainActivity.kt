@@ -23,14 +23,14 @@ class MainActivity : FlutterActivity() {
     // FLAG_SECURE : blocage des captures d'écran et de l'enregistrement d'écran
     window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
-    MethodChannel(flutterEngine.binaryMessenger, MainActivity.methodChannel).setMethodCallHandler { call, result ->
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, MainActivity.methodChannel).setMethodCallHandler { call, result ->
       when (call.method) {
         "isSecure" -> result.success(window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
         else -> result.notImplemented()
       }
     }
 
-    EventChannel(flutterEngine.binaryMessenger, MainActivity.eventChannel).setStreamHandler(
+    EventChannel(flutterEngine.dartExecutor.binaryMessenger, MainActivity.eventChannel).setStreamHandler(
       object : EventChannel.StreamHandler {
         override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
           focusEventSink = events
