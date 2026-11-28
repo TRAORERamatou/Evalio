@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/courses/presentation/screens/course_list_screen.dart';
+import '../../features/courses/presentation/screens/join_course_screen.dart';
+import '../../features/attempts/presentation/screens/attempt_screen.dart';
+import '../../features/quizzes/presentation/screens/quiz_list_screen.dart';
 import '../../features/focus/presentation/focus_test_screen.dart';
 
 /// Configuration du router avec garde d'authentification.
 ///
 /// [isAuthenticated] doit retourner true si un token d'accès valide est présent.
 class AppRouter {
-  static GoRouter createRouter({required bool Function() isAuthenticated}) {
+  static GoRouter createRouter({
+    required bool Function() isAuthenticated,
+    Listenable? refreshListenable,
+  }) {
     return GoRouter(
       initialLocation: '/login',
+      refreshListenable: refreshListenable,
       redirect: (context, state) {
         final loggingIn = state.matchedLocation == '/login' ||
             state.matchedLocation == '/register';
@@ -28,7 +36,23 @@ class AppRouter {
         ),
         GoRoute(
           path: '/courses',
-          builder: (context, state) => const _PlaceholderScreen('Courses'),
+          builder: (context, state) => const CourseListScreen(),
+        ),
+        GoRoute(
+          path: '/courses/join',
+          builder: (context, state) => const JoinCourseScreen(),
+        ),
+        GoRoute(
+          path: '/courses/:courseId/quizzes',
+          builder: (context, state) =>
+              QuizListScreen(courseId: state.pathParameters['courseId'] ?? ''),
+        ),
+        GoRoute(
+          path: '/courses/:courseId/quizzes/:quizId/attempt',
+          builder: (context, state) => AttemptScreen(
+            courseId: state.pathParameters['courseId'] ?? '',
+            quizId: state.pathParameters['quizId'] ?? '',
+          ),
         ),
         GoRoute(
           path: '/focus-test',
