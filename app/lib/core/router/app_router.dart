@@ -12,6 +12,8 @@ import '../../features/attempts/presentation/screens/attempt_ended_screen.dart';
 import '../../features/attempts/presentation/screens/attempt_screen.dart';
 import '../../features/attempts/presentation/screens/rules_screen.dart';
 import '../../features/attempts/presentation/screens/submitted_screen.dart';
+import '../../core/navigation/main_shell.dart';
+import '../../core/widgets/info_screen.dart';
 import '../../features/quizzes/presentation/screens/quiz_list_screen.dart';
 import '../../features/focus/presentation/focus_test_screen.dart';
 
@@ -55,30 +57,50 @@ class AppRouter {
           ),
         ),
         GoRoute(
-          path: '/profile',
-          builder: (context, state) => const ProfileScreen(),
-        ),
-        GoRoute(
           path: '/help',
-          builder: (context, state) =>
-              const _PlaceholderScreen('Guide & assistance'),
+          builder: (context, state) => const InfoScreen(
+            title: 'Guide & assistance',
+            message: 'Retrouvez ici l\'aide à l\'utilisation d\'Evalio.',
+            icon: Icons.help_outline,
+          ),
         ),
         GoRoute(
           path: '/history',
-          builder: (context, state) => const _PlaceholderScreen('Historique'),
+          builder: (context, state) => const InfoScreen(
+            title: 'Historique',
+            message:
+                'L\'historique des accès et révisions sera disponible ici.',
+            icon: Icons.history,
+          ),
         ),
         GoRoute(
           path: '/notifications',
-          builder: (context, state) =>
-              const _PlaceholderScreen('Notifications'),
+          builder: (context, state) => const InfoScreen(
+            title: 'Notifications',
+            message: 'Vous n\'avez aucune notification pour le moment.',
+            icon: Icons.notifications_none_outlined,
+          ),
         ),
         GoRoute(
           path: '/appeals',
-          builder: (context, state) => const _PlaceholderScreen('Réclamations'),
+          builder: (context, state) => const InfoScreen(
+            title: 'Réclamations',
+            message: 'Vous n\'avez pas encore de réclamation.',
+            icon: Icons.report_outlined,
+          ),
         ),
-        GoRoute(
-          path: '/courses',
-          builder: (context, state) => const CourseListScreen(),
+        ShellRoute(
+          builder: (context, state, child) => MainShell(child: child),
+          routes: [
+            GoRoute(
+              path: '/courses',
+              builder: (context, state) => const CourseListScreen(),
+            ),
+            GoRoute(
+              path: '/profile',
+              builder: (context, state) => const ProfileScreen(),
+            ),
+          ],
         ),
         GoRoute(
           path: '/courses/join',
@@ -116,20 +138,6 @@ class AppRouter {
           builder: (context, state) => const FocusTestScreen(),
         ),
       ],
-    );
-  }
-}
-
-/// Écran de placeholder temporaire, à remplacer par les vrais écrans.
-class _PlaceholderScreen extends StatelessWidget {
-  final String title;
-  const _PlaceholderScreen(this.title);
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(child: Text('$title — à implémenter')),
     );
   }
 }

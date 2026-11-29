@@ -312,27 +312,6 @@ class ProfileScreen extends StatelessWidget {
           );
         },
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 2,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            label: 'Cours',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.report_outlined),
-            label: 'Réclamations',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: 'Profil',
-          ),
-        ],
-        onDestinationSelected: (index) {
-          if (index == 0) context.go('/courses');
-          if (index == 1) context.go('/appeals');
-        },
-      ),
     );
   }
 
