@@ -79,6 +79,7 @@ function buildAttempt(a: AttemptSpec) {
   const status = a.state === 'running' ? 'in_progress' : a.state === 'graded' ? 'graded' : 'pending_grading';
   return {
     _id: id(`attempt:${a.quiz}:${a.student}`), quizId: quizId(a.quiz), courseId: courseId('mobile'), studentId: userId(a.student),
+    number: 1, // index unique (quizId, studentId, number)
     status, startedAt, deadline,
     ...(a.state === 'running' ? {} : {
       endedAt: a.state === 'ejected' ? exits.at(-1)!.receivedAt : at(a.start + 12),
