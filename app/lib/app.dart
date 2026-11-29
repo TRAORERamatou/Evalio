@@ -7,6 +7,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_event.dart';
 import 'features/auth/presentation/bloc/auth_state.dart';
+import 'features/settings/data/datasources/app_preferences_data_source.dart';
 
 /// Racine de l'application Evalio.
 ///
@@ -29,6 +30,11 @@ class _EvalioAppState extends State<EvalioApp> {
   void initState() {
     super.initState();
     _authBloc = getIt<AuthBloc>();
+    AppPreferencesDataSource().read().then((prefs) {
+      if (mounted) {
+        AppPreferencesDataSource.themeMode.value = prefs.theme.themeMode;
+      }
+    });
     _authNotifier = ValueNotifier<bool>(_authBloc.state is Authenticated);
     _checking = ValueNotifier<bool>(true);
     _authBloc.stream.listen((state) {
@@ -54,7 +60,7 @@ class _EvalioAppState extends State<EvalioApp> {
         title: 'Evalio',
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
-        themeMode: ThemeMode.system,
+        themeMode: AppPreferencesDataSource.themeMode.value,
         routerConfig: AppRouter.createRouter(
           isAuthenticated: () => _authNotifier.value,
           checkingListenable: _checking,

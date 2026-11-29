@@ -34,6 +34,13 @@ import '../../features/live/presentation/screens/live_leaderboard_screen.dart';
 import '../../features/live/presentation/screens/live_question_screen.dart';
 import '../../features/live/presentation/screens/live_review_screen.dart';
 import '../../features/quizzes/presentation/screens/quiz_list_screen.dart';
+import '../../features/settings/presentation/screens/about_screen.dart';
+import '../../features/settings/presentation/screens/delete_account_screen.dart';
+import '../../features/settings/presentation/screens/history_screen.dart';
+import '../../features/settings/presentation/screens/legal_screen.dart';
+import '../../features/settings/presentation/screens/preferences_screen.dart';
+import '../../features/settings/presentation/screens/settings_routes.dart';
+import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/results/presentation/screens/correction_screen.dart';
 import '../../features/results/presentation/screens/result_not_released_screen.dart';
 import '../../features/results/presentation/screens/result_screen.dart';
@@ -229,13 +236,32 @@ class AppRouter {
                   ),
                 ),
                 GoRoute(
-                  path: '/history',
-                  builder: (context, state) => const InfoScreen(
-                    title: 'Historique',
-                    message:
-                        'L\'historique des accès et révisions sera disponible ici.',
-                    icon: Icons.history,
-                  ),
+                  path: SettingsRoutes.history,
+                  builder: (context, state) => const HistoryScreen(),
+                ),
+                GoRoute(
+                  path: SettingsRoutes.settings,
+                  builder: (context, state) => const SettingsScreen(),
+                ),
+                GoRoute(
+                  path: SettingsRoutes.preferences,
+                  builder: (context, state) => const PreferencesScreen(),
+                ),
+                GoRoute(
+                  path: SettingsRoutes.about,
+                  builder: (context, state) => const AboutScreen(),
+                ),
+                GoRoute(
+                  path: SettingsRoutes.terms,
+                  builder: (context, state) => const TermsScreen(),
+                ),
+                GoRoute(
+                  path: SettingsRoutes.privacy,
+                  builder: (context, state) => const PrivacyPolicyScreen(),
+                ),
+                GoRoute(
+                  path: SettingsRoutes.deleteAccount,
+                  builder: (context, state) => const DeleteAccountScreen(),
                 ),
               ],
             ),

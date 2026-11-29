@@ -383,7 +383,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: _Shortcut(
                         icon: Icons.settings_outlined,
                         label: 'Paramètres\n& à propos',
-                        onTap: () => context.push('/history'),
+                        onTap: () => context.push('/settings'),
                       ),
                     ),
                   ],
