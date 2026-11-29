@@ -351,10 +351,15 @@ router.use('/api/v1/attempts', authenticate);
 
 router.post('/attempts', authenticate, async (req: AuthRequest, res: Response) => {
   try {
+    const existing = await Attempt.countDocuments({
+      quizId: req.body.quizId,
+      studentId: req.user?._id,
+    });
     const attempt = new Attempt({
       quizId: req.body.quizId,
       courseId: req.body.courseId,
       studentId: req.user?._id,
+      number: existing + 1,
       status: 'in_progress',
     });
     

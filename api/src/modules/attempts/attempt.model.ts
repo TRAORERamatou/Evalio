@@ -8,6 +8,7 @@ export interface IAttempt {
   // 'submitted' est ajouté pour l'endpoint de soumission : la tentative est terminée
   // mais reste en attente de correction (cf. 'pending_grading' / 'graded').
   status: 'in_progress' | 'submitted' | 'pending_grading' | 'graded';
+  number: number; // Numéro de tentative pour ce quiz/étudiant
   startedAt?: Date;
   deadline?: Date;
   endedAt?: Date;
@@ -63,6 +64,7 @@ const AttemptSchema = new Schema<IAttempt>(
       ref: 'User',
       required: true,
     },
+    number: { type: Number, required: true },
     status: {
       type: String,
       enum: ['in_progress', 'submitted', 'pending_grading', 'graded'],
