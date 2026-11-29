@@ -27,6 +27,9 @@ import '../../core/navigation/back_guard.dart';
 import '../../core/navigation/main_shell.dart';
 import '../../core/widgets/info_screen.dart';
 import '../../features/quizzes/presentation/screens/quiz_list_screen.dart';
+import '../../features/results/presentation/screens/correction_screen.dart';
+import '../../features/results/presentation/screens/result_not_released_screen.dart';
+import '../../features/results/presentation/screens/result_screen.dart';
 import '../../features/focus/presentation/focus_test_screen.dart';
 
 /// Configuration du router avec garde d'authentification.
@@ -90,6 +93,38 @@ class AppRouter {
                 GoRoute(
                   path: '/courses/join',
                   builder: (context, state) => const JoinCourseScreen(),
+                ),
+                GoRoute(
+                  path: '/attempts/:attemptId/result',
+                  builder: (context, state) {
+                    final id = state.pathParameters['attemptId'] ?? '';
+                    return ResultScreen(
+                      attemptId: id,
+                      onOpenCorrection: (index) =>
+                          context.push('/attempts/$id/review?current=$index'),
+                      onAppeal: () =>
+                          context.push('/appeals/new?attemptId=$id'),
+                      onBackToCourse: () => context.go('/courses'),
+                    );
+                  },
+                ),
+                GoRoute(
+                  path: '/attempts/:attemptId/result/not-released',
+                  builder: (context, state) => ResultNotReleasedScreen(
+                    attemptId: state.pathParameters['attemptId'] ?? '',
+                    onBack: () => context.go('/courses'),
+                  ),
+                ),
+                GoRoute(
+                  path: '/attempts/:attemptId/review',
+                  builder: (context, state) => CorrectionScreen(
+                    attemptId: state.pathParameters['attemptId'] ?? '',
+                    initialIndex: int.tryParse(
+                          state.uri.queryParameters['current'] ?? '',
+                        ) ??
+                        0,
+                    onBack: () => context.pop(),
+                  ),
                 ),
               ],
             ),
