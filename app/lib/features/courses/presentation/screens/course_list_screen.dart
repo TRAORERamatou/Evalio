@@ -397,7 +397,9 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final background = selected ? AppColors.text : scheme.surface;
+    // Le fond sélectionné suit le thème : noir en clair, clair en sombre.
+    // Evite un texte sombre sur fond sombre en dark mode.
+    final background = selected ? scheme.onSurface : scheme.surface;
     final foreground = selected ? scheme.surface : scheme.onSurface;
 
     return Semantics(
