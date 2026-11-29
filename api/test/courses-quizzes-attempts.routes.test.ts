@@ -5,7 +5,6 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Attempt } from '../src/modules/attempts/attempt.model.js';
 import { Course } from '../src/modules/courses/courses.model.js';
-import { Quiz } from '../src/modules/quizzes/quiz.model.js';
 import apiRoutes from '../src/routes/api.routes.js';
 
 const JWT_SECRET = 'a'.repeat(32);
@@ -98,87 +97,12 @@ describe('Courses, Enrollments, Quizzes & Attempts routes', () => {
       expect(found.status).toBe(200);
       expect(found.body.data.title).toBe('Algo');
     });
-
-    it('POST /enrollments validates joinCode, returns 404 on unknown code, 201 on match', async () => {
-      const unauth = await request(app).post('/api/v1/enrollments').send({ joinCode: 'ABCD1234' });
-      expect(unauth.status).toBe(401);
-
-      const missing = await request(app)
-        .post('/api/v1/enrollments')
-        .set('Authorization', `Bearer ${signToken(studentId, 'student')}`)
-        .send({});
-      expect(missing.status).toBe(400);
-      expect(missing.body.error.code).toBe('VALIDATION_ERROR');
-
-      vi.spyOn(Course, 'findOne').mockResolvedValue(null as never);
-      const notFound = await request(app)
-        .post('/api/v1/enrollments')
-        .set('Authorization', `Bearer ${signToken(studentId, 'student')}`)
-        .send({ joinCode: 'UNKNOWN' });
-      expect(notFound.status).toBe(404);
-
-      vi.spyOn(Course, 'findOne').mockResolvedValue({
-        _id: courseId,
-        title: 'Algo',
-        joinCode: 'ABCD1234',
-      } as never);
-      const ok = await request(app)
-        .post('/api/v1/enrollments')
-        .set('Authorization', `Bearer ${signToken(studentId, 'student')}`)
-        .send({ joinCode: 'abcd1234' });
-      expect(ok.status).toBe(201);
-      expect(ok.body.data.id).toBe(courseId.toString());
-    });
   });
 
-  describe('Quizzes & Attempts', () => {
-    const validQuizPayload = {
-      title: 'Examen Final',
-      status: 'draft',
-      settings: {
-        maxAttempts: 1,
-        focus: { mode: 'warning', maxExits: 3, maxAbsenceSec: 10 },
-        release: 'after_deliberation',
-        showAnswers: 'after_close',
-      },
-    };
-
-    it('POST /quizzes rejects student (403) and allows teacher (201)', async () => {
-      const asStudent = await request(app)
-        .post('/api/v1/quizzes')
-        .set('Authorization', `Bearer ${signToken(studentId, 'student')}`)
-        .send(validQuizPayload);
-      expect(asStudent.status).toBe(403);
-      expect(asStudent.body.error.code).toBe('AUTH_ERROR');
-
-      const saveSpy = vi.spyOn(Quiz.prototype, 'save').mockResolvedValue(undefined as never);
-      const asTeacher = await request(app)
-        .post('/api/v1/quizzes')
-        .set('Authorization', `Bearer ${signToken(teacherId, 'teacher')}`)
-        .send(validQuizPayload);
-      expect(asTeacher.status).toBe(201);
-      expect(asTeacher.body.data.title).toBe('Examen Final');
-      expect(saveSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('GET /courses/:courseId/quizzes and GET /quizzes require auth and return lists', async () => {
-      const unauth = await request(app).get('/api/v1/quizzes');
-      expect(unauth.status).toBe(401);
-
-      vi.spyOn(Quiz, 'find').mockResolvedValue([{ _id: quizId, title: 'Quiz 1' }] as never);
-      const byCourse = await request(app)
-        .get(`/api/v1/courses/${courseId}/quizzes`)
-        .set('Authorization', `Bearer ${signToken(studentId, 'student')}`);
-      expect(byCourse.status).toBe(200);
-      expect(byCourse.body.data).toHaveLength(1);
-
-      const published = await request(app)
-        .get('/api/v1/quizzes')
-        .set('Authorization', `Bearer ${signToken(studentId, 'student')}`);
-      expect(published.status).toBe(200);
-      expect(published.body.data).toHaveLength(1);
-    });
-
+  // Les cas enrollments/quizzes sont désormais couverts par
+  // test/enrollments/enrollment.routes.test.ts et test/quizzes/quiz.routes.test.ts
+  // (routes déplacées vers les modules dans cette PR).
+  describe('Attempts', () => {
     it('POST /attempts starts an attempt and POST /attempts/:id/answers saves an answer', async () => {
       const unauth = await request(app).post('/api/v1/attempts').send({ quizId, courseId });
       expect(unauth.status).toBe(401);

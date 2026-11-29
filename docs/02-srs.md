@@ -30,7 +30,7 @@ Android application (Flutter, BLoC) and REST + WebSocket API (Node.js 24, Expres
 | ID | Requirement |
 |---|---|
 | FR-QZ-01 | Question types: single choice, multiple choice, written. |
-| FR-QZ-02 | Each question has points greater than 0. Choice questions have 2 to 8 options and at least one correct option. |
+| FR-QZ-02 | Each question has a positive integer number of hundredth-points. Choice questions have 2 to 8 options; single choice has exactly one correct option and multiple choice has at least one. Written questions have no options. |
 | FR-QZ-03 | Status: `draft`, `published`, `closed`, `deliberated`, `released`. "Open" is derived from `published` and the time window. |
 | FR-QZ-04 | Questions and rules are frozen once the first attempt starts. |
 | FR-QZ-05 | Publishing requires at least one question, a duration and a valid window (`opensAt < closesAt`). |

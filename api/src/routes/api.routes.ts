@@ -4,10 +4,9 @@ import jwt from 'jsonwebtoken';
 import { authenticate, authorize, type AuthRequest } from '../modules/auth/auth.middleware.js';
 import { validateRegister, validateLogin } from '../modules/api-validation.js';
 import { validateCreateCourse } from '../modules/api-validation.js';
-import { validateCreateQuiz, validateSubmitAnswer } from '../modules/api-validation.js';
+import { validateSubmitAnswer } from '../modules/api-validation.js';
 import { User } from '../modules/users/users.model.js';
 import { Course } from '../modules/courses/courses.model.js';
-import { Quiz } from '../modules/quizzes/quiz.model.js';
 import { Attempt } from '../modules/attempts/attempt.model.js';
 
 const router = express.Router();
@@ -258,84 +257,6 @@ router.get('/courses/:courseId', authenticate, async (req: AuthRequest, res: Res
     }
     
     res.json({ data: course });
-  } catch (error: any) {
-    res.status(500).json({
-      error: {
-        code: 'INTERNAL_SERVER_ERROR',
-        message: error.message,
-      },
-    });
-  }
-});
-
-// --- Enrollments (join by code) ---
-router.post('/enrollments', authenticate, async (req: AuthRequest, res: Response) => {
-  try {
-    const joinCode = (req.body?.joinCode ?? req.body?.code) as string | undefined;
-    if (!joinCode) {
-      return res.status(400).json({
-        error: { code: 'VALIDATION_ERROR', message: 'joinCode required.' },
-      });
-    }
-    const course = await Course.findOne({ joinCode: joinCode.toUpperCase(), isArchived: false });
-    if (!course) {
-      return res.status(404).json({
-        error: { code: 'NOT_FOUND', message: 'Invalid join code.' },
-      });
-    }
-    res.status(201).json({ data: { id: course._id, course } });
-  } catch (error: any) {
-    res.status(500).json({
-      error: { code: 'INTERNAL_SERVER_ERROR', message: error.message },
-    });
-  }
-});
-
-// --- Quizzes by course ---
-router.get('/courses/:courseId/quizzes', authenticate, async (req: AuthRequest, res: Response) => {
-  try {
-    const quizzes = await Quiz.find({ courseId: req.params.courseId });
-    res.json({ data: quizzes });
-  } catch (error: any) {
-    res.status(500).json({
-      error: { code: 'INTERNAL_SERVER_ERROR', message: error.message },
-    });
-  }
-});
-
-// --- Quiz Routes (protected) ---
-router.use('/api/v1/quizzes', authenticate);
-
-router.post('/quizzes', authenticate, authorize('teacher', 'admin', 'super_admin'), validateCreateQuiz, async (req: AuthRequest, res: Response) => {
-  try {
-    const quiz = new Quiz({
-      ...req.body,
-      authorId: req.user?._id,
-    });
-    
-    await quiz.save();
-    
-    res.status(201).json({
-      data: {
-        id: quiz._id,
-        title: quiz.title,
-        status: quiz.status,
-      },
-    });
-  } catch (error: any) {
-    res.status(500).json({
-      error: {
-        code: 'INTERNAL_SERVER_ERROR',
-        message: error.message,
-      },
-    });
-  }
-});
-
-router.get('/quizzes', authenticate, async (req: AuthRequest, res: Response) => {
-  try {
-    const quizzes = await Quiz.find({ status: 'published' });
-    res.json({ data: quizzes });
   } catch (error: any) {
     res.status(500).json({
       error: {
