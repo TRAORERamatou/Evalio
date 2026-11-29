@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'core/di/get_it.dart';
 import 'core/router/app_router.dart';
@@ -42,16 +43,19 @@ class _EvalioAppState extends State<EvalioApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Evalio',
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
-      routerConfig: AppRouter.createRouter(
-        isAuthenticated: () => _authNotifier.value,
-        refreshListenable: _authNotifier,
+    return BlocProvider<AuthBloc>.value(
+      value: _authBloc,
+      child: MaterialApp.router(
+        title: 'Evalio',
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: ThemeMode.system,
+        routerConfig: AppRouter.createRouter(
+          isAuthenticated: () => _authNotifier.value,
+          refreshListenable: _authNotifier,
+        ),
+        debugShowCheckedModeBanner: false,
       ),
-      debugShowCheckedModeBanner: false,
     );
   }
 }

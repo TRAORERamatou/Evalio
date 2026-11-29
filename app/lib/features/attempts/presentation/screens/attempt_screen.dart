@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/get_it.dart';
+import '../../../focus/domain/focus_monitor.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../core/widgets/pending_badge.dart';
@@ -47,11 +48,14 @@ class _AttemptScreenState extends State<AttemptScreen> {
   void initState() {
     super.initState();
     _injected = widget.cubit;
+    // FLAG_SECURE uniquement pendant la tentative (pas sur les autres écrans).
+    getIt<FocusMonitor>().setSecure(true);
     _cubit.start(quizId: widget.quizId, courseId: widget.courseId);
   }
 
   @override
   void dispose() {
+    getIt<FocusMonitor>().setSecure(false);
     _answerController.dispose();
     if (_injected == null) _own?.close();
     super.dispose();
