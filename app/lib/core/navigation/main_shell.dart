@@ -3,26 +3,27 @@ import 'package:go_router/go_router.dart';
 
 /// Shell principal de l'app Flutter (étudiants uniquement).
 ///
-/// Les enseignants utilisent la PWA web ; aucune navigation enseignant ici.
+/// Chaque onglet possède sa propre pile de navigation : le bouton Retour
+/// revient à l'écran précédent du même onglet, et non au dashboard.
+/// Les enseignants utilisent la PWA web ; aucun menu enseignant ici.
 class MainShell extends StatelessWidget {
-  const MainShell({super.key, required this.child});
+  const MainShell({super.key, required this.navigationShell});
 
-  final Widget child;
+  final StatefulNavigationShell navigationShell;
+
+  void _onDestinationSelected(int index) {
+    navigationShell.goBranch(
+      index,
+      initialLocation: index == navigationShell.currentIndex,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final location = GoRouterState.of(context).uri.path;
-    var index = 0;
-    if (location.startsWith('/profile')) {
-      index = 2;
-    } else if (location.startsWith('/appeals')) {
-      index = 1;
-    }
-
     return Scaffold(
-      body: child,
+      body: navigationShell,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: index,
+        selectedIndex: navigationShell.currentIndex,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.menu_book_outlined),
@@ -40,11 +41,7 @@ class MainShell extends StatelessWidget {
             label: 'Profil',
           ),
         ],
-        onDestinationSelected: (i) {
-          if (i == 0) context.go('/courses');
-          if (i == 1) context.go('/appeals');
-          if (i == 2) context.go('/profile');
-        },
+        onDestinationSelected: _onDestinationSelected,
       ),
     );
   }

@@ -88,24 +88,37 @@ class AppRouter {
             icon: Icons.notifications_none_outlined,
           ),
         ),
-        GoRoute(
-          path: '/appeals',
-          builder: (context, state) => const InfoScreen(
-            title: 'Réclamations',
-            message: 'Vous n\'avez pas encore de réclamation.',
-            icon: Icons.report_outlined,
-          ),
-        ),
-        ShellRoute(
-          builder: (context, state, child) => MainShell(child: child),
-          routes: [
-            GoRoute(
-              path: '/courses',
-              builder: (context, state) => const CourseListScreen(),
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, navigationShell) =>
+              MainShell(navigationShell: navigationShell),
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/courses',
+                  builder: (context, state) => const CourseListScreen(),
+                ),
+              ],
             ),
-            GoRoute(
-              path: '/profile',
-              builder: (context, state) => const ProfileScreen(),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/appeals',
+                  builder: (context, state) => const InfoScreen(
+                    title: 'Réclamations',
+                    message: 'Vous n\'avez pas encore de réclamation.',
+                    icon: Icons.report_outlined,
+                  ),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/profile',
+                  builder: (context, state) => const ProfileScreen(),
+                ),
+              ],
             ),
           ],
         ),
