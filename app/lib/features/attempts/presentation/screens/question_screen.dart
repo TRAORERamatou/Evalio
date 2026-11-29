@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/get_it.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../core/widgets/pending_badge.dart';
@@ -224,9 +225,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
     } else if (state is AttemptFailure) {
       _nav.markPending(_lastSavedIndex);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(state.failure.message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(state.failure.message)));
       }
     } else if (state is AttemptSubmitted && context.mounted) {
       context.go('/submitted');
@@ -245,15 +246,13 @@ class _QuestionScreenState extends State<QuestionScreen> {
           automaticallyImplyLeading: false,
           toolbarHeight: 72,
           titleSpacing: 20,
-          title: Image.asset(
-            'assets/images/evalio-logo.png',
-            height: 28,
-            fit: BoxFit.contain,
-          ),
+          title: const BrandLogo(height: 28),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(1),
             child: Divider(
-                height: 1, color: Theme.of(context).colorScheme.outline),
+              height: 1,
+              color: Theme.of(context).colorScheme.outline,
+            ),
           ),
         ),
         body: BlocListener<AttemptCubit, AttemptState>(
@@ -262,9 +261,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
             builder: (context, attemptState) {
               if (attemptState is AttemptInitial ||
                   attemptState is AttemptStarting) {
-                return const LoadingView(
-                  message: 'Chargement de la question…',
-                );
+                return const LoadingView(message: 'Chargement de la question…');
               }
               if (attemptState is AttemptFailure) {
                 return ErrorView(
@@ -615,10 +612,12 @@ class _WrittenAnswerField extends StatelessWidget {
             onChanged: onChanged,
             maxLines: 7,
             maxLength: maxLength,
-            buildCounter: (context,
-                    {required currentLength,
-                    required isFocused,
-                    required maxLength}) =>
+            buildCounter: (
+              context, {
+              required currentLength,
+              required isFocused,
+              required maxLength,
+            }) =>
                 const SizedBox.shrink(),
             decoration: InputDecoration.collapsed(
               hintText: 'Votre réponse',
@@ -694,30 +693,31 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-      child: Row(
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: 8,
+        runSpacing: 8,
         children: [
           OutlinedButton.icon(
             onPressed: onPrevious,
             icon: const Icon(Icons.chevron_left, size: 18),
             label: const Text('Précédent'),
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size(130, 48),
-              foregroundColor: Theme.of(context).colorScheme.onSurface,
+              minimumSize: const Size(110, 48),
+              foregroundColor: theme.colorScheme.onSurface,
             ),
           ),
-          const SizedBox(width: 8),
           if (onRetry != null)
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('Réessayer'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(130, 48),
-                  foregroundColor: Theme.of(context).colorScheme.onSurface,
-                ),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Réessayer'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(110, 48),
+                foregroundColor: theme.colorScheme.onSurface,
               ),
             )
           else
@@ -728,21 +728,17 @@ class _BottomBar extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+                  side: BorderSide(color: theme.colorScheme.outline),
                 ),
               ),
               child: const Icon(Icons.grid_view),
             ),
-          const SizedBox(width: 8),
           FilledButton.icon(
             onPressed: onNext,
             icon: const Icon(Icons.chevron_right, size: 18),
             label: const Text('Suivant'),
             style: FilledButton.styleFrom(
-              minimumSize: const Size(120, 48),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              minimumSize: const Size(110, 48),
             ),
           ),
         ],

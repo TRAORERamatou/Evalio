@@ -86,6 +86,7 @@ flutter:
     - assets/fonts/LiberationSans-Regular.ttf
     - assets/fonts/LiberationSans-Bold.ttf
     - assets/images/evalio-logo.png
+    - assets/images/evalio-logo-dark.png
 
   fonts:
     - family: LiberationSans

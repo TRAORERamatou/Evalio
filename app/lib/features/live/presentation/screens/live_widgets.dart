@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/top_bar_actions.dart';
 
 /// Barre supérieure commune aux écrans ST-17 à ST-21 : logo à gauche,
@@ -16,7 +17,7 @@ class LiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) => AppBar(
         automaticallyImplyLeading: false,
         toolbarHeight: 72,
-        title: Image.asset('assets/images/evalio-logo.png', height: 32),
+        title: const BrandLogo(height: 32),
         actions: const [TopBarActions()],
       );
 }

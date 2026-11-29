@@ -1,3 +1,4 @@
+import '../../../../../core/widgets/brand_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,7 +33,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Image.asset('assets/images/evalio-logo.png', height: 56),
+              const BrandLogo(height: 56),
               const SizedBox(height: 24),
               Text(
                 'Saisissez votre e-mail pour recevoir un lien de '

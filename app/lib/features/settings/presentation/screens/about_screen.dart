@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/top_bar_actions.dart';
 
 /// Écran À propos : version, édition et établissement.
@@ -34,15 +35,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      Image.asset(
-                        'assets/images/evalio-logo.png',
-                        height: 56,
-                        errorBuilder: (_, __, ___) => Icon(
-                          Icons.school_outlined,
-                          size: 48,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
+                      const BrandLogo(height: 56),
                       const SizedBox(height: 16),
                       const Text(
                         edition,

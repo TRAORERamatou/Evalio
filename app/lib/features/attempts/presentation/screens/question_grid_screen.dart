@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/get_it.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../domain/repositories/attempt_repository.dart';
@@ -135,11 +136,7 @@ class _QuestionGridScreenState extends State<QuestionGridScreen> {
           automaticallyImplyLeading: false,
           toolbarHeight: 72,
           titleSpacing: 20,
-          title: Image.asset(
-            'assets/images/evalio-logo.png',
-            height: 28,
-            fit: BoxFit.contain,
-          ),
+          title: const BrandLogo(height: 28),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(1),
             child: Divider(
