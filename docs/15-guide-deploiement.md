@@ -37,7 +37,7 @@ flowchart LR
   API -->|Connexion TLS mongodb+srv| DB[(MongoDB Atlas - replica set)]
 ```
 
-- La landing Next.js est **statique** pour l'instant : elle n'appelle pas l'API (aucun `fetch`, `process.env` ou `NEXT_PUBLIC_*` dans `web/`).
+- La landing Next.js reste **statique** ; l'espace enseignant (`web/app/teachers/`) appelle l'API via `NEXT_PUBLIC_API_URL` (voir `web/.env.example` et `web/README.md`).
 - L'app Flutter parle directement à l'API avec `API_URL` passé en `--dart-define` ; la valeur doit contenir le suffixe `/api/v1` (voir `app/lib/core/config.dart`).
 - HTTPS/TLS partout : le build Android bloque le HTTP en clair, et un mélange HTTP/HTTPS depuis une page Vercel serait bloqué par le navigateur.
 - Le mode live Socket.IO prévu dans `docs/03-architecture.md` utilisera le même service Render ; ne pas prévoir de port ou de domaine supplémentaire.
@@ -168,7 +168,7 @@ Si la démo doit être longue ou répétée, envisager un plan payant uniquement
 | Output Directory | `.next` | valeur par défaut de Next.js, à laisser telle quelle |
 | Branch de production | `main` | cohérent avec Render |
 
-3. Variables d'environnement : **aucune n'est nécessaire aujourd'hui**. Une recherche dans `web/` ne montre ni `process.env`, ni `NEXT_PUBLIC_*`, ni appel réseau : la landing est statique. Si une intégration API est ajoutée plus tard, la variable sera alors `NEXT_PUBLIC_API_URL=<URL_API_RENDER>` — à décider avec l'API Lead, ne pas la définir « préventivement ».
+3. Variables d'environnement : définir `NEXT_PUBLIC_API_URL=<URL_API_RENDER>/api/v1` pour l'espace enseignant. La landing seule n'en a pas besoin. Le token reste côté navigateur (`localStorage`), jamais dans les variables de build.
 4. Après le déploiement, récupérer :
    - l'URL de production (forme `https://<nom-projet>.vercel.app`) ;
    - une URL de preview si Ramatou veut faire valider une maquette avant mise en production ;

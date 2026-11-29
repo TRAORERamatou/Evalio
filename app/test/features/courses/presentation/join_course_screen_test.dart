@@ -58,7 +58,10 @@ void main() {
     router.push('/courses/join');
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), 'K7M2Q9XD');
+    const code = 'K7M2Q9XD';
+    for (var i = 0; i < 8; i++) {
+      await tester.enterText(find.byType(TextField).at(i), code[i]);
+    }
     await tester.tap(find.text('Rejoindre'));
     await tester.pump();
     await tester.pumpAndSettle();
@@ -76,13 +79,16 @@ void main() {
     final cubit = JoinCourseCubit(repository: repo);
     await pumpScreen(tester, cubit);
 
-    await tester.enterText(find.byType(TextField), 'BADCODE1');
+    const code = 'BADCODE1';
+    for (var i = 0; i < 8; i++) {
+      await tester.enterText(find.byType(TextField).at(i), code[i]);
+    }
     await tester.tap(find.text('Rejoindre'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Code inconnu ou deja utilise'), findsOneWidget);
+    expect(find.text('Code invalide ou cours déjà rejoint'), findsOneWidget);
 
-    await tester.tap(find.text('Réessayer'));
+    await tester.tap(find.text('Rejoindre'));
     await tester.pump();
 
     verify(() => repo.joinCourse('BADCODE1')).called(2);

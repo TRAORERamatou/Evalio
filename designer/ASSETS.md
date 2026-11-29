@@ -16,11 +16,11 @@
 
 | # | Asset | Type | Source cible | Usage | Priorité MVP |
 |---|---|---|---|---|---|
-| 6 | **Icône d'app launcher (512×512)** | PNG vectorielle → PNG + adaptive icon | Logo principal (`designer/Evalio Neon Lime Logo.png`) | Play Store, Android adaptive icon (foreground/background via tokens) | Haute |
-| 7 | Favicon web | ICO/PNG (16, 32, 64) | Logo principal | `web/favicon.*` | Haute |
-| 8 | OG image / social | PNG 1200×630 | Figma + logo | Partages (Twitter/LinkedIn/Facebook) | Moyenne |
-| 9 | Screenshots app (mobile) | PNG (1080×1920 etc.) | Figma | Landing, store, README | Moyenne |
-| 10 | Landing page code | HTML/CSS/JS (ou Flutter web) | Tokens + copy | Web / landing | Basse (MVP code OK) |
+| 6 | **Icône d'app launcher (512×512)** | PNG + adaptive icon | `assets-pack/02-app-icon/` | Play Store, mipmaps + adaptive installés dans `app/android/app/src/main/res/` | ✅ Fait |
+| 7 | Favicon web | ICO/PNG (16, 32, 64, 256) | `assets-pack/03-favicon/` | Copié dans `web/public/`, déclaré dans `layout.tsx` | ✅ Fait |
+| 8 | OG image / social | PNG 1200×630 | `assets-pack/04-social/` | Copié en `web/public/og-image.png`, déclaré en OpenGraph | ✅ Fait |
+| 9 | Screenshots app (mobile) | PNG | `assets-pack/05-app-screenshots/` | Copiés dans `web/public/screenshots/` | ✅ Fait |
+| 10 | Landing page code | Next.js + TypeScript | Tokens + copy | `web/` (landing buildée) | ✅ Fait |
 | 11 | Web fonts | Roboto (self-host ou Google Fonts) | — | Landing + app | Haute |
 | 12 | Web icons | SVG / Material Symbols | — | Landing sections | Moyenne |
 
@@ -37,6 +37,6 @@
 
 - Design tokens app : ✅ **finalisé**.
 - Logos : ✅ **finalisés** (en repo).
-- Icône d'app réelle : ❌ **à finaliser** (template par défaut encore en place).
-- Landing web : ❌ **à finaliser** (code + assets).
+- Icône d'app réelle : ✅ **finalisée** (mipmaps + adaptive dans `app/android/app/src/main/res/`).
+- Landing web : ✅ **finalisée** (code + favicon + OG + screenshots). PWA enseignants à construire (T27).
 - Assets web restants : favicon, OG image, screenshots, fonts, icons.

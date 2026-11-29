@@ -20,12 +20,18 @@ class MainActivity : FlutterActivity() {
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
 
-    // FLAG_SECURE : blocage des captures d'écran et de l'enregistrement d'écran
-    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, MainActivity.methodChannel).setMethodCallHandler { call, result ->
       when (call.method) {
         "isSecure" -> result.success(window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+        "setSecure" -> {
+          val enabled = call.argument<Boolean>("enabled") ?: false
+          if (enabled) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+          } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+          }
+          result.success(null)
+        }
         else -> result.notImplemented()
       }
     }

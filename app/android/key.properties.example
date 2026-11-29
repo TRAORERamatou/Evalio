@@ -1,0 +1,8 @@
+# Android release signing — DO NOT COMMIT WITH REAL VALUES
+# Copy this file to app/android/key.properties and fill in the values for local release builds.
+# In CI the values come from GitHub Actions secrets (see .github/workflows/ci.yml release job).
+
+storeFile=release.jks
+storePassword=REPLACE_ME
+keyAlias=REPLACE_ME
+keyPassword=REPLACE_ME

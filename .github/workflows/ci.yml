@@ -134,13 +134,14 @@ jobs:
     needs: [api, app, secrets]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4 # pinned major version
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - name: Ensure release tag points to a commit on main
         run: |
           git fetch origin main:refs/remotes/origin/main
@@ -148,4 +149,75 @@ jobs:
             echo "::error::Release tag must point to a commit on main."
             exit 1
           fi
-          echo "Release tag verified on main (APK signing/upload wired at M4)."
+
+      - name: Validate release signing secrets and PROD_API_URL
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          PROD_API_URL: ${{ vars.PROD_API_URL }}
+        run: |
+          for var in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD PROD_API_URL; do
+            if [ -z "${!var}" ]; then
+              echo "::error::Required release secret or variable '$var' is empty."
+              exit 1
+            fi
+          done
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.29.0"
+          channel: stable
+          cache: true
+
+      - name: Decode keystore and write key.properties
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > app/android/release.jks
+          cat > app/android/key.properties <<EOF
+          storeFile=release.jks
+          storePassword=${KEYSTORE_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          keyPassword=${KEY_PASSWORD}
+          EOF
+
+      - name: Build signed release APK
+        env:
+          PROD_API_URL: ${{ vars.PROD_API_URL }}
+        run: |
+          cd app
+          VERSION_NAME="${GITHUB_REF_NAME#v}"
+          flutter pub get
+          flutter build apk --release \
+            --dart-define="API_URL=${PROD_API_URL}" \
+            --build-name="${VERSION_NAME}" \
+            --build-number="${GITHUB_RUN_NUMBER}"
+
+      - name: Verify APK signature and rename
+        run: |
+          APK_PATH="app/build/app/outputs/flutter-apk/app-release.apk"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | head -n 1)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK_PATH"
+          fi
+          mv "$APK_PATH" "app/build/app/outputs/flutter-apk/evalio-${GITHUB_REF_NAME}.apk"
+
+      - name: Create GitHub Release and upload APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: "Evalio ${{ github.ref_name }}"
+          body: |
+            ## Evalio ${{ github.ref_name }}
+
+            Signed release APK for Android (API 26+ / Android 8.0+).
+
+            **Install:** download `evalio-${{ github.ref_name }}.apk`, enable "Install unknown apps" for your file manager, then open the APK.
+          files: app/build/app/outputs/flutter-apk/evalio-${{ github.ref_name }}.apk
+          draft: false
+          prerelease: false

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// SH-04 — Acceptation d'invitation (enseignant / administrateur).
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+
+/// SH-04 — Acceptation d'invitation (enseignant / administrateur),
+/// fidèle au frame Figma `1-265`.
 ///
 /// L'endpoint `POST /invitations/accept` n'est pas encore implémenté côté API :
 /// l'écran collecte les informations et affiche un état « à venir » pour le MVP.
@@ -19,6 +23,7 @@ class _InvitationScreenState extends State<InvitationScreen> {
   final _lastName = TextEditingController();
   final _firstName = TextEditingController();
   final _password = TextEditingController();
+  bool _obscure = true;
 
   @override
   void dispose() {
@@ -33,101 +38,146 @@ class _InvitationScreenState extends State<InvitationScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Bienvenue')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'evalio',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: theme.colorScheme.primary,
+      backgroundColor: theme.scaffoldBackgroundColor,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 32),
+              Image.asset('assets/images/evalio-logo.png', height: 72),
+              const SizedBox(height: 24),
+              Text(
+                'Bienvenue',
+                style: AppTheme.titleStyle.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
+                textAlign: TextAlign.center,
               ),
-            ),
-            const SizedBox(height: 24),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(12),
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.success,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusField),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: const BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Votre compte a été créé. Définissez votre mot de '
+                        'passe pour l\'activer.',
+                        style: AppTheme.subtitleStyle.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              child: Row(
+              const SizedBox(height: 28),
+              Text(
+                'Adresse e-mail',
+                style: AppTheme.fieldLabelStyle.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  hintText: 't.ouedraogo@example.org',
+                  prefixIcon: Icon(Icons.lock_outline),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
                 children: [
-                  Icon(Icons.info_outline,
-                      color: theme.colorScheme.onPrimaryContainer),
+                  Expanded(
+                    child: TextField(
+                      controller: _lastName,
+                      decoration: const InputDecoration(
+                        labelText: 'Nom',
+                        hintText: 'Ouedraogo',
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      'Vous avez été invité(e) par un établissement. '
-                      'Définissez votre mot de passe pour activer votre compte.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onPrimaryContainer,
+                    child: TextField(
+                      controller: _firstName,
+                      decoration: const InputDecoration(
+                        labelText: 'Prénom',
+                        hintText: 'Salif',
                       ),
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _email,
-              decoration: const InputDecoration(
-                labelText: 'Adresse e-mail',
-                prefixIcon: Icon(Icons.alternate_email),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _lastName,
-                    decoration: const InputDecoration(labelText: 'Nom'),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _password,
+                obscureText: _obscure,
+                decoration: InputDecoration(
+                  labelText: 'Mot de passe',
+                  hintText: 'Crée votre mot de passe',
+                  prefixIcon: const Icon(Icons.lock_outline),
+                  suffixIcon: IconButton(
+                    icon: Icon(_obscure
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined),
+                    onPressed: () => setState(() => _obscure = !_obscure),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: _firstName,
-                    decoration: const InputDecoration(labelText: 'Prénom'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _password,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Mot de passe',
-                prefixIcon: Icon(Icons.lock_outline),
-                helperText: '10 caractères minimum',
               ),
-            ),
-            const SizedBox(height: 28),
-            FilledButton(
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text('Activation à venir'),
-                  content: const Text(
-                    'L\'endpoint d\'acceptation d\'invitation sera disponible '
-                    'dans la prochaine itération.',
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => context.pop(),
-                      child: const Text('OK'),
+              const SizedBox(height: 8),
+              Text(
+                '10 caractères minimum',
+                style: AppTheme.fieldLabelStyle.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 28),
+              FilledButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Activation à venir'),
+                    content: const Text(
+                      'L\'endpoint d\'acceptation d\'invitation sera disponible '
+                      'dans la prochaine itération.',
                     ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => context.pop(),
+                        child: const Text('OK'),
+                      ),
+                    ],
+                  ),
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('Activer mon compte'),
+                    SizedBox(width: 8),
+                    Icon(Icons.arrow_forward, size: 18),
                   ],
                 ),
               ),
-              child: const Text('Activer mon compte  →'),
-            ),
-          ],
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );

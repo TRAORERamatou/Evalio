@@ -28,7 +28,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     emit(const AuthLoading());
-    final token = await _local.readAccessToken();
+    String? token;
+    try {
+      token = await _local.readAccessToken();
+    } catch (_) {
+      token = null;
+    }
     if (token == null || token.isEmpty) {
       emit(const Unauthenticated());
       return;
