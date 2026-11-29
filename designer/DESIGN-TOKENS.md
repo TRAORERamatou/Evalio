@@ -67,3 +67,14 @@ Police embarquée dans l'app : `app/assets/fonts/LiberationSans-{Regular,Bold}.t
 ## Passage au code
 
 Remplacer `AppColors` par ces valeurs, puis `AppTheme` (couleurs + typo quand confirmée), puis `web/app/globals.css` (variables CSS). Aucun hex ailleurs.
+
+## Dark mode
+
+Aucune frame sombre n'a été exportée depuis Figma. Le thème sombre de l'app et de la PWA est donc **dérivé** de la palette claire selon les règles Material 3 (tonalités plus sombres, lime conservé en primaire avec texte noir pour le contraste) :
+
+- Fond `#090909`, surface `#1A1C19`, surface variante `#2A2D28`
+- Texte `#F9FAF5`, secondaire `#C7C9C2`, outline `#4A4E46`
+- Primaire `#93FB11` (inchangé), conteneur primaire `#3B6A00`, texte sur conteneur `#EBFED2`
+- Erreur `#FFB4AB` sur `#690005`, conteneur `#7A1E1E`
+
+À remplacer par de vraies valeurs si le designer fournit des frames dark.

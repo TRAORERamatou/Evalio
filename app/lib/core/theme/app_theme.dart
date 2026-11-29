@@ -86,7 +86,9 @@ abstract final class AppTheme {
       colorScheme: scheme,
       fontFamily: fontFamily,
       textTheme: textTheme,
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: brightness == Brightness.dark
+          ? AppColors.darkBackground
+          : AppColors.background,
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,

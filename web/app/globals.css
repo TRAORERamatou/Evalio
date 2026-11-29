@@ -145,3 +145,22 @@ a { color: var(--color-primary); }
   .grid, .roles { grid-template-columns: 1fr; }
   .hero__cta { flex-direction: column; align-items: center; }
 }
+
+/* --- Dark mode (dérivé de la palette lime ; pas de frame Figma dark livrée) --- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #090909;
+    --color-background-alt: #1a1c19;
+    --color-surface: #1a1c19;
+    --color-field: #2a2d28;
+    --color-outline: #4a4e46;
+    --color-primary: #93fb11;
+    --color-on-primary: #090909;
+    --color-primary-container: #3b6a00;
+    --color-on-primary-container: #ebfed2;
+    --color-text: #f9faf5;
+    --color-text-secondary: #f9faf5;
+    --color-text-muted: #c7c9c2;
+    --color-link: #b7e87a;
+  }
+}
