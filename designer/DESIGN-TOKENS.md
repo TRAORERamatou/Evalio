@@ -35,14 +35,24 @@ Méthode : comptage des couleurs dominantes sur chaque frame (PIL) + lecture vis
 - Lien « Mot de passe oublié ? » aligné à droite du libellé, couleur vert foncé.
 - Sous la carte : « Créer un compte étudiant » en gras noir, puis ligne « Authentification académique sécurisée » avec icône bouclier.
 
-## Typographie — `[À CONFIRMER]`
+## Typographie — valeurs fournies (CSS Figma, mode Design gratuit)
 
-Les exports PNG ne donnent pas le nom exact de la police ni les tailles en sp. Pour les obtenir :
-1. Ouvrir le Figma → **Dev Mode** (en haut à droite).
-2. Sélectionner le titre, le corps, le libellé uppercase et le texte de bouton.
-3. Copier le CSS de chaque élément et le coller dans ce fichier.
+```
+Titre :
+font-family: Liberation Sans; font-weight: 700; font-size: 25px;
+line-height: 31.25px; letter-spacing: -0.63px;
 
-Valeurs estimées visuellement (à remplacer par les vraies) : titre ~24 sp / 600-700 ; sous-titre ~14 sp / 400 ; libellé ~11 sp / 600 uppercase ; bouton ~16 sp / 700.
+Sous-titre :
+font-family: Liberation Sans; font-weight: 400; font-size: 13px;
+line-height: 19.5px; letter-spacing: 0px;
+```
+
+Estimations complémentaires (depuis les pixels) pour les autres styles :
+- Libellé uppercase : ~12 px / 600, espacement des lettres ~0,8 px
+- Texte bouton : ~16 px / 700
+- Erreur : ~14 px / 600
+
+Police embarquée dans l'app : `app/assets/fonts/LiberationSans-{Regular,Bold}.ttf` (SIL OFL), déclarée dans `pubspec.yaml`.
 
 ## Assets disponibles (`designer/assets-pack/`)
 

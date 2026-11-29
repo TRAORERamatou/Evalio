@@ -5,57 +5,46 @@
    ========================================================================== */
 
 :root {
-  --color-primary: #0f766e;
-  --color-primary-container: #99f6e4;
-  --color-on-primary: #ffffff;
-  --color-on-primary-container: #00201d;
+  /* Tokens extraits des exports Figma (designer/DESIGN-TOKENS.md) */
+  --color-background: #f9faf5;
+  --color-background-alt: #f6f7f2;
+  --color-surface: #ffffff;
+  --color-field: #f3f4ef;
+  --color-outline: #e4e7de;
 
-  --color-success: #15803d;
-  --color-success-container: #bbf7d0;
-  --color-on-success: #ffffff;
+  --color-primary: #93fb11;
+  --color-on-primary: #090909;
+  --color-primary-container: #ebfed2;
+  --color-on-primary-container: #0f2410;
 
-  --color-warning: #b45309;
-  --color-warning-container: #fed7aa;
-  --color-on-warning: #ffffff;
-
-  --color-error: #b91c1c;
-  --color-error-container: #fecaca;
-  --color-on-error: #ffffff;
-
+  --color-success: #4d644b;
+  --color-success-container: #ebfed2;
+  --color-warning: #9a6700;
+  --color-warning-container: #fff4d6;
+  --color-error: #ba1a1a;
+  --color-error-container: #fff0ef;
   --color-info: #1d4ed8;
   --color-info-container: #bfdbfe;
-  --color-on-info: #ffffff;
 
-  --color-background: #eef1f4;
-  --color-surface: #ffffff;
-  --color-surface-variant: #e2e8f0;
-  --color-on-surface: #14202b;
-  --color-on-surface-variant: #5b6b7a;
-  --color-outline: #94a3b8;
+  --color-text: #090909;
+  --color-text-secondary: #1a1c19;
+  --color-text-muted: #5f5e5e;
+  --color-link: #3b6a00;
 
-  --color-dark-primary: #5eead4;
-  --color-dark-primary-container: #0f4c46;
-  --color-dark-on-primary: #003731;
-  --color-dark-on-primary-container: #99f6e4;
-  --color-dark-success: #86efac;
-  --color-dark-warning: #fdba74;
-  --color-dark-error: #fca5a5;
-  --color-dark-info: #93c5fd;
-  --color-dark-background: #0f172a;
-  --color-dark-surface: #1e293b;
-  --color-dark-surface-variant: #334155;
-  --color-dark-on-surface: #e2e8f0;
-  --color-dark-on-surface-variant: #94a3b8;
-  --color-dark-outline: #475569;
+  --color-dark-background: #090909;
+  --color-dark-surface: #1a1c19;
+  --color-dark-on-surface: #f9faf5;
 
-  --font-family: "Roboto", Roboto, Arial, sans-serif;
-  --font-size-title: 17px;
-  --font-size-body: 14px;
-  --font-size-body-lg: 15px;
+  --font-family: "Liberation Sans", Arial, sans-serif;
+  --font-size-title: 25px;
+  --font-size-body: 13px;
   --font-size-caption: 12px;
+  --line-height-title: 31.25px;
+  --line-height-body: 19.5px;
+  --letter-spacing-title: -0.63px;
 
-  --radius-card: 12px;
-  --radius-field: 10px;
+  --radius-card: 20px;
+  --radius-field: 14px;
   --radius-button: 999px;
 
   --spacing-4: 4px;

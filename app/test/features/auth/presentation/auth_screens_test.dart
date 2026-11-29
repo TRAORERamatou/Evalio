@@ -51,7 +51,7 @@ void main() {
   testWidgets('SH-02 login renders email/password and CTA', (tester) async {
     await tester.pumpWidget(MaterialApp(home: LoginScreen(cubit: loginCubit)));
     expect(find.text('Content de vous revoir'), findsOneWidget);
-    expect(find.text('Se connecter  →'), findsOneWidget);
+    expect(find.text('Se connecter'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(2));
   });
 
@@ -59,7 +59,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(home: RegisterScreen(cubit: registerCubit)),
     );
-    expect(find.text('Créer mon compte  →'), findsOneWidget);
+    expect(find.text('Créer mon compte'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(5));
   });
 
@@ -88,7 +88,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: LoginScreen(cubit: loginCubit)));
     await tester.enterText(find.byType(TextField).at(0), 'amina@example.org');
     await tester.enterText(find.byType(TextField).at(1), 'password123');
-    await tester.tap(find.text('Se connecter  →'));
+    await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
     verify(
       () => repo.login(
