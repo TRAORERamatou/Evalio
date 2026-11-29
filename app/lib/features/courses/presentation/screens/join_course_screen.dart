@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/get_it.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/top_bar_actions.dart';
 import '../../domain/repositories/course_repository.dart';
 import '../cubit/join_course_cubit.dart';
@@ -107,7 +108,7 @@ class _JoinCourseViewState extends State<_JoinCourseView> {
         appBar: AppBar(
           automaticallyImplyLeading: false,
           toolbarHeight: 72,
-          title: Image.asset('assets/images/evalio-logo.png', height: 32),
+          title: const BrandLogo(height: 32),
           actions: const [TopBarActions()],
         ),
         body: BlocBuilder<JoinCourseCubit, JoinCourseState>(

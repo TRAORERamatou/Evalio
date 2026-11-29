@@ -1,3 +1,4 @@
+import '../../../../../core/widgets/brand_logo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -56,7 +57,7 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset('assets/images/evalio-logo.png', height: 96),
+            const BrandLogo(height: 96),
             const SizedBox(height: 40),
             Text(
               'Évaluez, corrigez, progressez.',

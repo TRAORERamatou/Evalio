@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/top_bar_actions.dart';
 import '../../../../core/widgets/missing_badge.dart';
 import '../../data/datasources/profile_local_data_source.dart';
@@ -68,7 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Image.asset('assets/images/evalio-logo.png', height: 32),
+        title: const BrandLogo(height: 32),
         actions: const [TopBarActions(showEdit: true)],
       ),
       body: BlocBuilder<AuthBloc, AuthState>(

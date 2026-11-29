@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
@@ -178,7 +179,7 @@ class _ResultScreenState extends State<ResultScreen> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         toolbarHeight: 72,
-        title: Image.asset('assets/images/evalio-logo.png', height: 32),
+        title: const BrandLogo(height: 32),
         actions: const [TopBarActions()],
       ),
       body: SafeArea(

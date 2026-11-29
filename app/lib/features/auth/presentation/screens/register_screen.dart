@@ -1,3 +1,4 @@
+import '../../../../../core/widgets/brand_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -71,11 +72,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: 32),
-                    Image.asset(
-                      'assets/images/evalio-logo.png',
-                      height: 72,
-                      fit: BoxFit.contain,
-                    ),
+                    const BrandLogo(height: 72),
                     const SizedBox(height: 24),
                     Text(
                       'Créer un compte',
