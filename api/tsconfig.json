@@ -18,5 +18,5 @@
       "attempts/*": ["src/modules/attempts/*"]
     }
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "scripts"]
 }
