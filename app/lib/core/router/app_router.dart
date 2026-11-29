@@ -66,31 +66,6 @@ class AppRouter {
             token: state.pathParameters['token'],
           ),
         ),
-        GoRoute(
-          path: '/help',
-          builder: (context, state) => const InfoScreen(
-            title: 'Guide & assistance',
-            message: 'Retrouvez ici l\'aide à l\'utilisation d\'Evalio.',
-            icon: Icons.help_outline,
-          ),
-        ),
-        GoRoute(
-          path: '/history',
-          builder: (context, state) => const InfoScreen(
-            title: 'Historique',
-            message:
-                'L\'historique des accès et révisions sera disponible ici.',
-            icon: Icons.history,
-          ),
-        ),
-        GoRoute(
-          path: '/notifications',
-          builder: (context, state) => const InfoScreen(
-            title: 'Notifications',
-            message: 'Vous n\'avez aucune notification pour le moment.',
-            icon: Icons.notifications_none_outlined,
-          ),
-        ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) =>
               MainShell(navigationShell: navigationShell),
@@ -106,6 +81,10 @@ class AppRouter {
                   builder: (context, state) => CourseDetailScreen(
                     courseId: state.pathParameters['courseId'] ?? '',
                   ),
+                ),
+                GoRoute(
+                  path: '/courses/join',
+                  builder: (context, state) => const JoinCourseScreen(),
                 ),
               ],
             ),
@@ -127,13 +106,35 @@ class AppRouter {
                   path: '/profile',
                   builder: (context, state) => const ProfileScreen(),
                 ),
+                GoRoute(
+                  path: '/notifications',
+                  builder: (context, state) => const InfoScreen(
+                    title: 'Notifications',
+                    message: 'Vous n\'avez aucune notification pour le moment.',
+                    icon: Icons.notifications_none_outlined,
+                  ),
+                ),
+                GoRoute(
+                  path: '/help',
+                  builder: (context, state) => const InfoScreen(
+                    title: 'Guide & assistance',
+                    message:
+                        'Retrouvez ici l\'aide à l\'utilisation d\'Evalio.',
+                    icon: Icons.help_outline,
+                  ),
+                ),
+                GoRoute(
+                  path: '/history',
+                  builder: (context, state) => const InfoScreen(
+                    title: 'Historique',
+                    message:
+                        'L\'historique des accès et révisions sera disponible ici.',
+                    icon: Icons.history,
+                  ),
+                ),
               ],
             ),
           ],
-        ),
-        GoRoute(
-          path: '/courses/join',
-          builder: (context, state) => const JoinCourseScreen(),
         ),
         GoRoute(
           path: '/courses/:courseId/quizzes',
