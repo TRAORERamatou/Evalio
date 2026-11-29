@@ -1,5 +1,6 @@
 // Quiz, questions, tentatives. Les notes sont en centièmes (1550 = 15,50).
 import { Attempt } from '../../src/modules/attempts/attempt.model.js';
+import { GradeRevision } from '../../src/modules/grading/grade-revision.model.js';
 import { Question } from '../../src/modules/questions/question.model.js';
 import { Quiz } from '../../src/modules/quizzes/quiz.model.js';
 import { DAY, at, courseId, id, quizId, userId } from './shared.js';
@@ -93,6 +94,28 @@ function buildAttempt(a: AttemptSpec) {
   };
 }
 
+/**
+ * L'API trace chaque correction dans GradeRevision (append-only).
+ * On reproduit cet historique pour les rédactions déjà notées, afin que
+ * GET /attempts/:attemptId/revisions renvoie quelque chose en démo.
+ */
+const REVISIONS = ATTEMPTS.flatMap((a) => {
+  const questions = questionsOf(a.quiz);
+  return a.answers.flatMap((result, i) => {
+    const q = questions[i]!;
+    if (q.type !== 'written' || typeof result !== 'number') return [];
+    return [{
+      _id: id(`revision:${a.quiz}:${a.student}:${i}`),
+      attemptId: id(`attempt:${a.quiz}:${a.student}`),
+      questionId: questionId(a.quiz, i),
+      oldValue: 0,
+      newValue: result,
+      authorId: userId('salif'),
+      reason: 'Correction initiale après délibération',
+    }];
+  });
+});
+
 export async function seedEvaluations() {
   const teacher = userId('salif');
   await Quiz.insertMany(QUIZ_LIST.map((q) => ({
@@ -118,4 +141,5 @@ export async function seedEvaluations() {
   }))));
 
   await Attempt.insertMany(ATTEMPTS.map(buildAttempt));
+  await GradeRevision.insertMany(REVISIONS);
 }
