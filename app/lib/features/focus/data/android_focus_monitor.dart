@@ -29,4 +29,13 @@ class AndroidFocusMonitor implements FocusMonitor {
       return false;
     }
   }
+
+  @override
+  Future<void> setSecure(bool enabled) async {
+    try {
+      await _channel.invokeMethod('setSecure', {'enabled': enabled});
+    } on PlatformException {
+      // Plateforme non Android : FLAG_SECURE n'a pas d'effet.
+    }
+  }
 }

@@ -10,4 +10,7 @@ abstract class FocusMonitor {
 
   /// Vérifie si l'écran est actuellement protégé par FLAG_SECURE.
   Future<bool> isSecure();
+
+  /// Active/désactive FLAG_SECURE (à utiliser uniquement pendant une tentative).
+  Future<void> setSecure(bool enabled);
 }

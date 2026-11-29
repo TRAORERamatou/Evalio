@@ -5,7 +5,10 @@ export interface IAttempt {
   quizId: Types.ObjectId; // Reference to Quiz
   courseId: Types.ObjectId; // Reference to Course
   studentId: Types.ObjectId; // Reference to User (enrolled student)
-  status: 'in_progress' | 'pending_grading' | 'graded';
+  // 'submitted' est ajouté pour l'endpoint de soumission : la tentative est terminée
+  // mais reste en attente de correction (cf. 'pending_grading' / 'graded').
+  status: 'in_progress' | 'submitted' | 'pending_grading' | 'graded';
+  number: number; // Numéro de tentative pour ce quiz/étudiant
   startedAt?: Date;
   deadline?: Date;
   endedAt?: Date;
@@ -28,7 +31,7 @@ export interface IAttemptAnswer {
   text?: string; // For written answers
   savedAt: Date;
   clientSeq?: number;
-  awarded?: boolean;
+  awarded?: number; // Awarded points in hundredths (undefined = ungraded)
   comment?: string;
 }
 
@@ -61,9 +64,10 @@ const AttemptSchema = new Schema<IAttempt>(
       ref: 'User',
       required: true,
     },
+    number: { type: Number, required: true },
     status: {
       type: String,
-      enum: ['in_progress', 'pending_grading', 'graded'],
+      enum: ['in_progress', 'submitted', 'pending_grading', 'graded'],
       required: true,
       default: 'in_progress',
     },
@@ -80,7 +84,7 @@ const AttemptSchema = new Schema<IAttempt>(
           text: { type: String },
           savedAt: { type: Date, default: Date.now },
           clientSeq: { type: Number },
-          awarded: { type: Boolean, default: false },
+          awarded: { type: Number, min: 0 },
           comment: { type: String },
         },
       ],

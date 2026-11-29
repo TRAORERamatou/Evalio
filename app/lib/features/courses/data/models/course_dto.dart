@@ -33,8 +33,7 @@ class CourseDto {
     final code = json['code']?.toString();
     final description = json['description']?.toString();
 
-    final teacherId =
-        (json['teacherId'] ??
+    final teacherId = (json['teacherId'] ??
                 json['teacher'] ??
                 json['ownerId'] ??
                 json['createdBy'])
@@ -54,8 +53,7 @@ class CourseDto {
     DateTime createdAt;
     final rawCreated = json['createdAt'] ?? json['created_at'];
     if (rawCreated != null) {
-      createdAt =
-          DateTime.tryParse(rawCreated.toString()) ??
+      createdAt = DateTime.tryParse(rawCreated.toString()) ??
           DateTime.fromMillisecondsSinceEpoch(0);
     } else {
       createdAt = DateTime.fromMillisecondsSinceEpoch(0);
@@ -74,16 +72,16 @@ class CourseDto {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    '_id': id,
-    'title': title,
-    if (code != null) 'code': code,
-    if (description != null) 'description': description,
-    'teacherId': teacherId,
-    'joinCode': joinCode,
-    'isArchived': isArchived,
-    'createdAt': createdAt.toIso8601String(),
-  };
+        'id': id,
+        '_id': id,
+        'title': title,
+        if (code != null) 'code': code,
+        if (description != null) 'description': description,
+        'teacherId': teacherId,
+        'joinCode': joinCode,
+        'isArchived': isArchived,
+        'createdAt': createdAt.toIso8601String(),
+      };
 
   Course toEntity() {
     return Course(

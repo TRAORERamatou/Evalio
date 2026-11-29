@@ -1,8 +1,10 @@
 # Dependencies & build
 node_modules/
 dist/
+.next/
 coverage/
 *.log
+*.zip
 
 # Environment & secrets
 .env

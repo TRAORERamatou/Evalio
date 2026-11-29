@@ -1,119 +1,116 @@
-// Design tokens extraits de docs/14-ui-design.md §3 (evalio).
+// Design tokens extraits des exports Figma (designer/frames/*@2x.png).
 // SEUL fichier autorisé à contenir des valeurs hex dans l'app.
+// Référence : designer/DESIGN-TOKENS.md (palette lime, pas le teal des docs).
 import 'package:flutter/material.dart';
 
-/// Palette de couleurs Evalio. Utiliser via [AppTheme], jamais directement
-/// dans les widgets (passer par `Theme.of(context).colorScheme`).
+/// Palette Evalio issue du design Figma livré.
 abstract final class AppColors {
-  // --- Couleurs sémantiques (light) ---
-  static const Color primary = Color(0xFF0F766E);
-  static const Color primaryContainer = Color(0xFF99F6E4);
-  static const Color onPrimary = Color(0xFFFFFFFF);
-  static const Color onPrimaryContainer = Color(0xFF00201D);
+  // --- Fond / surfaces ---
+  static const Color background = Color(0xFFF9FAF5);
+  static const Color backgroundAlt = Color(0xFFF6F7F2);
+  static const Color backgroundLight = Color(0xFFFEFDFB);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color field = Color(0xFFF3F4EF);
+  static const Color outline = Color(0xFFE4E7DE);
 
-  static const Color success = Color(0xFF15803D);
-  static const Color successContainer = Color(0xFFBBF7D0);
+  // --- Primaire lime ---
+  static const Color primary = Color(0xFF93FB11);
+  static const Color onPrimary = Color(0xFF090909);
+  static const Color primaryContainer = Color(0xFFEBFED2);
+  static const Color onPrimaryContainer = Color(0xFF0F2410);
+
+  // --- Texte ---
+  static const Color text = Color(0xFF090909);
+  static const Color textStrong = Color(0xFF000000);
+  static const Color textSecondary = Color(0xFF1A1C19);
+  static const Color textMuted = Color(0xFF5F5E5E);
+  static const Color link = Color(0xFF3B6A00);
+
+  // --- Sémantiques ---
+  static const Color success = Color(0xFF4D644B);
+  static const Color successContainer = Color(0xFFEBFED2);
   static const Color onSuccess = Color(0xFFFFFFFF);
 
-  static const Color warning = Color(0xFFB45309);
-  static const Color warningContainer = Color(0xFFFED7AA);
-  static const Color onWarning = Color(0xFFFFFFFF);
+  static const Color warning = Color(0xFF9A6700);
+  static const Color warningContainer = Color(0xFFFFF4D6);
+  static const Color onWarning = Color(0xFF090909);
 
-  static const Color error = Color(0xFFB91C1C);
-  static const Color errorContainer = Color(0xFFFECACA);
+  static const Color error = Color(0xFFBA1A1A);
+  static const Color errorContainer = Color(0xFFFFF0EF);
   static const Color onError = Color(0xFFFFFFFF);
 
   static const Color info = Color(0xFF1D4ED8);
   static const Color infoContainer = Color(0xFFBFDBFE);
   static const Color onInfo = Color(0xFFFFFFFF);
 
-  // --- Surfaces (light) ---
-  static const Color background = Color(0xFFEEF1F4);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceVariant = Color(0xFFE2E8F0);
-  static const Color onSurface = Color(0xFF14202B);
-  static const Color onSurfaceVariant = Color(0xFF5B6B7A);
-  static const Color outline = Color(0xFF94A3B8);
+  // --- Dark (déduit : pas de frame dark livrée) ---
+  static const Color darkBackground = Color(0xFF090909);
+  static const Color darkSurface = Color(0xFF1A1C19);
+  static const Color darkSurfaceVariant = Color(0xFF2A2D28);
+  static const Color darkOnSurface = Color(0xFFF9FAF5);
+  static const Color darkOnSurfaceVariant = Color(0xFFC7C9C2);
+  static const Color darkOutline = Color(0xFF3A3E37);
 
-  // --- Dark (variantes plus claires) ---
-  static const Color darkPrimary = Color(0xFF5EEAD4);
-  static const Color darkPrimaryContainer = Color(0xFF0F4C46);
-  static const Color darkOnPrimary = Color(0xFF003731);
-  static const Color darkOnPrimaryContainer = Color(0xFF99F6E4);
-
-  static const Color darkSuccess = Color(0xFF86EFAC);
-  static const Color darkWarning = Color(0xFFFDBA74);
-  static const Color darkError = Color(0xFFFCA5A5);
-  static const Color darkInfo = Color(0xFF93C5FD);
-
-  static const Color darkBackground = Color(0xFF0F172A);
-  static const Color darkSurface = Color(0xFF1E293B);
-  static const Color darkSurfaceVariant = Color(0xFF334155);
-  static const Color darkOnSurface = Color(0xFFE2E8F0);
-  static const Color darkOnSurfaceVariant = Color(0xFF94A3B8);
-  static const Color darkOutline = Color(0xFF475569);
-
-  /// Construit le [ColorScheme] light.
   static ColorScheme lightScheme() => const ColorScheme(
         brightness: Brightness.light,
         primary: primary,
         onPrimary: onPrimary,
         primaryContainer: primaryContainer,
         onPrimaryContainer: onPrimaryContainer,
-        secondary: info,
-        onSecondary: onInfo,
-        secondaryContainer: infoContainer,
-        onSecondaryContainer: onSurface,
-        tertiary: success,
+        secondary: success,
+        onSecondary: onSuccess,
+        secondaryContainer: successContainer,
+        onSecondaryContainer: onPrimaryContainer,
+        tertiary: link,
         onTertiary: onSuccess,
         tertiaryContainer: successContainer,
-        onTertiaryContainer: onSurface,
+        onTertiaryContainer: onPrimaryContainer,
         error: error,
         onError: onError,
         errorContainer: errorContainer,
-        onErrorContainer: onSurface,
+        onErrorContainer: error,
         surface: surface,
-        onSurface: onSurface,
-        surfaceContainerHighest: surfaceVariant,
-        onSurfaceVariant: onSurfaceVariant,
+        onSurface: text,
+        surfaceContainerHighest: field,
+        onSurfaceVariant: textMuted,
         outline: outline,
-        outlineVariant: surfaceVariant,
-        shadow: Colors.black,
-        scrim: Colors.black,
+        outlineVariant: outline,
+        shadow: Color(0x1A000000),
+        scrim: Color(0x99000000),
         inverseSurface: darkSurface,
         onInverseSurface: darkOnSurface,
-        inversePrimary: darkPrimary,
+        inversePrimary: primary,
       );
 
-  /// Construit le [ColorScheme] dark.
   static ColorScheme darkScheme() => const ColorScheme(
         brightness: Brightness.dark,
-        primary: darkPrimary,
-        onPrimary: darkOnPrimary,
-        primaryContainer: darkPrimaryContainer,
-        onPrimaryContainer: darkOnPrimaryContainer,
-        secondary: darkInfo,
-        onSecondary: darkBackground,
-        secondaryContainer: darkSurfaceVariant,
-        onSecondaryContainer: darkOnSurface,
-        tertiary: darkSuccess,
-        onTertiary: darkBackground,
-        tertiaryContainer: darkSurfaceVariant,
-        onTertiaryContainer: darkOnSurface,
-        error: darkError,
-        onError: darkBackground,
-        errorContainer: darkSurfaceVariant,
-        onErrorContainer: darkOnSurface,
-        surface: darkSurface,
-        onSurface: darkOnSurface,
-        surfaceContainerHighest: darkSurfaceVariant,
-        onSurfaceVariant: darkOnSurfaceVariant,
-        outline: darkOutline,
-        outlineVariant: darkSurfaceVariant,
-        shadow: Colors.black,
-        scrim: Colors.black,
-        inverseSurface: surface,
-        onInverseSurface: onSurface,
+        // Lime conservé en primaire avec texte noir : contraste maximal.
+        primary: primary,
+        onPrimary: onPrimary,
+        primaryContainer: Color(0xFF3B6A00),
+        onPrimaryContainer: Color(0xFFEBFED2),
+        secondary: Color(0xFFC7E8A0),
+        onSecondary: Color(0xFF10240A),
+        secondaryContainer: Color(0xFF24401C),
+        onSecondaryContainer: Color(0xFFD7F2B5),
+        tertiary: Color(0xFFB7E87A),
+        onTertiary: Color(0xFF0F2410),
+        tertiaryContainer: Color(0xFF2A3A1E),
+        onTertiaryContainer: Color(0xFFD7F2B5),
+        error: Color(0xFFFFB4AB),
+        onError: Color(0xFF690005),
+        errorContainer: Color(0xFF7A1E1E),
+        onErrorContainer: Color(0xFFFFDAD6),
+        surface: Color(0xFF1A1C19),
+        onSurface: Color(0xFFF9FAF5),
+        surfaceContainerHighest: Color(0xFF2A2D28),
+        onSurfaceVariant: Color(0xFFC7C9C2),
+        outline: Color(0xFF4A4E46),
+        outlineVariant: Color(0xFF33362F),
+        shadow: Color(0xCC000000),
+        scrim: Color(0xCC000000),
+        inverseSurface: Color(0xFFF9FAF5),
+        onInverseSurface: Color(0xFF1A1C19),
         inversePrimary: primary,
       );
 }

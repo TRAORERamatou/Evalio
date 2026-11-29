@@ -351,10 +351,15 @@ router.use('/api/v1/attempts', authenticate);
 
 router.post('/attempts', authenticate, async (req: AuthRequest, res: Response) => {
   try {
+    const existing = await Attempt.countDocuments({
+      quizId: req.body.quizId,
+      studentId: req.user?._id,
+    });
     const attempt = new Attempt({
       quizId: req.body.quizId,
       courseId: req.body.courseId,
       studentId: req.user?._id,
+      number: existing + 1,
       status: 'in_progress',
     });
     
@@ -407,6 +412,84 @@ router.post('/attempts/:attemptId/answers', authenticate, validateSubmitAnswer, 
         exitCount: attempt.exitCount,
       },
     });
+  } catch (error: any) {
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+      },
+    });
+  }
+});
+
+// --- Soumission d'une tentative (le statut passe à 'submitted') ---
+router.post('/attempts/:attemptId/submit', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const attempt = await Attempt.findById(req.params.attemptId);
+
+    if (!attempt) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Attempt not found.',
+        },
+      });
+    }
+
+    // Le JWT porte un _id en chaîne, le modèle un ObjectId : comparaison en chaîne.
+    if (String(attempt.studentId) !== req.user?._id) {
+      return res.status(403).json({
+        error: {
+          code: 'FORBIDDEN',
+          message: 'You are not allowed to submit this attempt.',
+        },
+      });
+    }
+
+    attempt.status = 'submitted';
+    await attempt.save();
+
+    res.json({
+      data: {
+        id: attempt._id,
+        status: attempt.status,
+        exitCount: attempt.exitCount,
+      },
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+      },
+    });
+  }
+});
+
+// --- Détail d'une tentative (propriétaire uniquement) ---
+router.get('/attempts/:attemptId', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const attempt = await Attempt.findById(req.params.attemptId);
+
+    if (!attempt) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Attempt not found.',
+        },
+      });
+    }
+
+    if (String(attempt.studentId) !== req.user?._id) {
+      return res.status(403).json({
+        error: {
+          code: 'FORBIDDEN',
+          message: 'You are not allowed to access this attempt.',
+        },
+      });
+    }
+
+    res.json({ data: attempt });
   } catch (error: any) {
     res.status(500).json({
       error: {

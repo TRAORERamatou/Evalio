@@ -28,18 +28,17 @@ class PaginatedCoursesDto {
       meta = _asMap(json['meta'] ?? json);
     } else if (data is Map) {
       final d = Map<String, dynamic>.from(data);
-      rawItems =
-          (d['items'] ??
-                  d['courses'] ??
-                  d['results'] ??
-                  d['data'] ??
-                  <dynamic>[])
-              as List<dynamic>;
+      rawItems = (d['items'] ??
+          d['courses'] ??
+          d['results'] ??
+          d['data'] ??
+          <dynamic>[]) as List<dynamic>;
       meta = _asMap(d['meta'] ?? json['meta'] ?? d);
     } else {
-      rawItems =
-          (json['items'] ?? json['courses'] ?? json['results'] ?? <dynamic>[])
-              as List<dynamic>;
+      rawItems = (json['items'] ??
+          json['courses'] ??
+          json['results'] ??
+          <dynamic>[]) as List<dynamic>;
       meta = _asMap(json['meta'] ?? json);
     }
 

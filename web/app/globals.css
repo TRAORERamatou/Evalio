@@ -1,0 +1,166 @@
+/* ==========================================================================
+   Evalio — landing page web (Next.js App Router)
+   Tokens design extraits de app/lib/core/theme/app_colors.dart (AppColors)
+   + docs/14-ui-design.md §1/§3. Valeurs hex en CSS custom properties uniquement.
+   ========================================================================== */
+
+:root {
+  /* Tokens extraits des exports Figma (designer/DESIGN-TOKENS.md) */
+  --color-background: #f9faf5;
+  --color-background-alt: #f6f7f2;
+  --color-surface: #ffffff;
+  --color-field: #f3f4ef;
+  --color-outline: #e4e7de;
+
+  --color-primary: #93fb11;
+  --color-on-primary: #090909;
+  --color-primary-container: #ebfed2;
+  --color-on-primary-container: #0f2410;
+
+  --color-success: #4d644b;
+  --color-success-container: #ebfed2;
+  --color-warning: #9a6700;
+  --color-warning-container: #fff4d6;
+  --color-error: #ba1a1a;
+  --color-error-container: #fff0ef;
+  --color-info: #1d4ed8;
+  --color-info-container: #bfdbfe;
+
+  --color-text: #090909;
+  --color-text-secondary: #1a1c19;
+  --color-text-muted: #5f5e5e;
+  --color-link: #3b6a00;
+
+  --color-dark-background: #090909;
+  --color-dark-surface: #1a1c19;
+  --color-dark-on-surface: #f9faf5;
+
+  --font-family: "Liberation Sans", Arial, sans-serif;
+  --font-size-title: 25px;
+  --font-size-body: 13px;
+  --font-size-caption: 12px;
+  --line-height-title: 31.25px;
+  --line-height-body: 19.5px;
+  --letter-spacing-title: -0.63px;
+
+  --radius-card: 20px;
+  --radius-field: 14px;
+  --radius-button: 999px;
+
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-24: 24px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-body);
+  color: var(--color-on-surface);
+  background: var(--color-background);
+  line-height: 1.5;
+}
+h1, h2, h3 { font-family: var(--font-family); }
+a { color: var(--color-primary); }
+
+.btn {
+  display: inline-block;
+  padding: 14px 24px;
+  border-radius: var(--radius-button);
+  font-weight: 500;
+  font-size: var(--font-size-body-lg);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.btn--primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.btn--outline {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: transparent;
+}
+.btn--sm { padding: 10px 18px; font-size: var(--font-size-caption); }
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  padding: 16px var(--spacing-24);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.nav__brand { text-decoration: none; }
+.nav__logo { height: 40px; width: auto; }
+.nav__links { display: flex; gap: var(--spacing-16); }
+.nav__links a { color: var(--color-on-surface-variant); text-decoration: none; font-size: var(--font-size-caption); }
+.nav__links a:hover { color: var(--color-primary); }
+
+.hero {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-outline);
+  padding: 96px var(--spacing-24) 80px;
+  text-align: center;
+}
+.hero__eyebrow { color: var(--color-primary); font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; }
+.hero__title { font-size: 40px; line-height: 1.2; margin: 16px 0; max-width: 720px; margin-left: auto; margin-right: auto; }
+.hero__lead { font-size: var(--font-size-body-lg); color: var(--color-on-surface-variant); max-width: 640px; margin: 0 auto 32px; }
+.hero__cta { display: flex; gap: var(--spacing-16); justify-content: center; }
+.hero__note { margin-top: 24px; font-size: var(--font-size-caption); color: var(--color-on-surface-variant); }
+
+.section { max-width: 1080px; margin: 0 auto; padding: 72px var(--spacing-24); }
+.section__title { font-size: 28px; margin: 0 0 32px; }
+.section__lead { color: var(--color-on-surface-variant); max-width: 720px; }
+
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-24); }
+.card { background: var(--color-surface); border: 1px solid var(--color-outline); border-radius: var(--radius-card); padding: var(--spacing-24); }
+.card h3 { margin-top: 0; font-size: var(--font-size-title); }
+.card p { color: var(--color-on-surface-variant); margin-bottom: 0; }
+
+.roles { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-24); }
+.role { background: var(--color-surface); border: 1px solid var(--color-outline); border-radius: var(--radius-card); padding: var(--spacing-24); }
+.role h3 { margin-top: 0; font-size: var(--font-size-title); }
+.role p { color: var(--color-on-surface-variant); margin-bottom: 0; }
+
+.code { background: var(--color-surface); border: 1px solid var(--color-outline); border-radius: var(--radius-card); padding: var(--spacing-24); overflow-x: auto; font-size: var(--font-size-caption); color: var(--color-on-surface); }
+
+.cta { background: var(--color-primary); color: var(--color-on-primary); text-align: center; padding: 72px var(--spacing-24); }
+.cta__title { font-size: 28px; margin: 0 0 16px; }
+.cta__lead { font-size: var(--font-size-body-lg); opacity: 0.9; margin: 0 0 32px; }
+.cta .btn--primary { background: var(--color-on-primary); color: var(--color-primary); }
+.cta .btn--outline { border-color: var(--color-on-primary); color: var(--color-on-primary); }
+
+.footer { padding: 32px var(--spacing-24); text-align: center; color: var(--color-on-surface-variant); }
+
+@media (max-width: 768px) {
+  .nav { flex-wrap: wrap; }
+  .hero { padding: 64px var(--spacing-16); }
+  .hero__title { font-size: 30px; }
+  .grid, .roles { grid-template-columns: 1fr; }
+  .hero__cta { flex-direction: column; align-items: center; }
+}
+
+/* --- Dark mode (dérivé de la palette lime ; pas de frame Figma dark livrée) --- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #090909;
+    --color-background-alt: #1a1c19;
+    --color-surface: #1a1c19;
+    --color-field: #2a2d28;
+    --color-outline: #4a4e46;
+    --color-primary: #93fb11;
+    --color-on-primary: #090909;
+    --color-primary-container: #3b6a00;
+    --color-on-primary-container: #ebfed2;
+    --color-text: #f9faf5;
+    --color-text-secondary: #f9faf5;
+    --color-text-muted: #c7c9c2;
+    --color-link: #b7e87a;
+  }
+}

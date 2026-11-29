@@ -61,8 +61,7 @@ class CourseRemoteDataSource {
     try {
       final response = await (await _dio).get(ApiEndpoints.course(id));
       final inner = _unwrap(response.data);
-      final courseMap =
-          inner.containsKey('title') ||
+      final courseMap = inner.containsKey('title') ||
               inner.containsKey('_id') ||
               inner.containsKey('id')
           ? inner

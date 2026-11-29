@@ -26,13 +26,13 @@ class Course extends Equatable {
 
   @override
   List<Object?> get props => [
-    id,
-    title,
-    code,
-    description,
-    teacherId,
-    joinCode,
-    isArchived,
-    createdAt,
-  ];
+        id,
+        title,
+        code,
+        description,
+        teacherId,
+        joinCode,
+        isArchived,
+        createdAt,
+      ];
 }
