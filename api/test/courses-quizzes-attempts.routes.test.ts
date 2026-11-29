@@ -27,6 +27,7 @@ describe('Courses, Enrollments, Quizzes & Attempts routes', () => {
   const teacherId = new Types.ObjectId();
   const studentId = new Types.ObjectId();
   const courseId = new Types.ObjectId();
+  const quizId = new Types.ObjectId();
   const attemptId = new Types.ObjectId();
 
   beforeEach(() => {
