@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -34,6 +35,7 @@ void main() {
   );
 
   setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     repo = MockAuthRepository();
     local = MockLocal();
     when(() => local.readAccessToken()).thenAnswer((_) async => null);
@@ -75,6 +77,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Aminata Sawadogo'), findsOneWidget);
     expect(find.text('amina@example.org'), findsOneWidget);
+    expect(find.text('Informations à compléter'), findsOneWidget);
+    expect(find.text('5 informations manquantes'), findsOneWidget);
+    expect(find.text('Compléter mon profil'), findsOneWidget);
+    expect(find.byTooltip('Modifier le profil'), findsOneWidget);
     expect(find.text('Se déconnecter'), findsOneWidget);
   });
 
