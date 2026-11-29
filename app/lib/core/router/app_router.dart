@@ -103,14 +103,14 @@ class AppRouter {
                   ),
                 ),
                 GoRoute(
+                  path: '/courses/join',
+                  builder: (context, state) => const JoinCourseScreen(),
+                ),
+                GoRoute(
                   path: '/courses/:courseId',
                   builder: (context, state) => CourseDetailScreen(
                     courseId: state.pathParameters['courseId'] ?? '',
                   ),
-                ),
-                GoRoute(
-                  path: '/courses/join',
-                  builder: (context, state) => const JoinCourseScreen(),
                 ),
                 GoRoute(
                   path: '/live/join',
