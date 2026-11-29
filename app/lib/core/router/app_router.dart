@@ -23,6 +23,7 @@ import '../../features/attempts/presentation/screens/question_grid_screen.dart';
 import '../../features/attempts/presentation/screens/question_screen.dart';
 import '../../features/attempts/presentation/screens/rules_screen.dart';
 import '../../features/attempts/presentation/screens/submitted_screen.dart';
+import '../../core/navigation/back_guard.dart';
 import '../../core/navigation/main_shell.dart';
 import '../../core/widgets/info_screen.dart';
 import '../../features/quizzes/presentation/screens/quiz_list_screen.dart';
@@ -75,7 +76,10 @@ class AppRouter {
               routes: [
                 GoRoute(
                   path: '/courses',
-                  builder: (context, state) => const CourseListScreen(),
+                  builder: (context, state) => const BackGuard(
+                    branchIndex: 0,
+                    child: CourseListScreen(),
+                  ),
                 ),
                 GoRoute(
                   path: '/courses/:courseId',
@@ -93,7 +97,10 @@ class AppRouter {
               routes: [
                 GoRoute(
                   path: '/appeals',
-                  builder: (context, state) => const AppealsScreen(),
+                  builder: (context, state) => const BackGuard(
+                    branchIndex: 1,
+                    child: AppealsScreen(),
+                  ),
                 ),
                 GoRoute(
                   path: '/appeals/new',
@@ -105,7 +112,10 @@ class AppRouter {
               routes: [
                 GoRoute(
                   path: '/profile',
-                  builder: (context, state) => const ProfileScreen(),
+                  builder: (context, state) => const BackGuard(
+                    branchIndex: 2,
+                    child: ProfileScreen(),
+                  ),
                 ),
                 GoRoute(
                   path: '/profile/edit',
