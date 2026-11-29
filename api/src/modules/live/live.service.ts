@@ -1,5 +1,5 @@
-import { Server, Socket } from 'socket.io';
-import { NextFunction, Request } from 'express';
+import type { Server as HttpServer } from 'node:http';
+import { Server, type ExtendedError, type Socket } from 'socket.io';
 import { AppError } from '../../core/errors.js';
 
 interface AuthenticatedSocket extends Socket {
@@ -8,9 +8,16 @@ interface AuthenticatedSocket extends Socket {
   quizId?: string;
 }
 
-const quizSessions = new Map<string, Map<string, any>>();
+type SessionAck = (error?: string) => void;
+type AnswerAck = (error?: string, ack?: { isCorrect: boolean; questionId: string }) => void;
 
-export function initLiveSocket(httpServer: any) {
+const quizSessions = new Map<string, Map<string, unknown>>();
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : 'Internal error';
+}
+
+export function initLiveSocket(httpServer: HttpServer) {
   const io = new Server(httpServer, {
     cors: {
       origin: process.env.CORS_ORIGIN || '*',
@@ -19,8 +26,9 @@ export function initLiveSocket(httpServer: any) {
     transports: ['websocket'],
   });
 
-  io.use((socket: AuthenticatedSocket, next: NextFunction) => {
+  io.use((socket, next: (err?: ExtendedError) => void) => {
     try {
+      const authSocket = socket as AuthenticatedSocket;
       const auth = socket.handshake.auth || {};
       const token = auth.token || auth.authorization?.replace('Bearer ', '');
 
@@ -28,26 +36,26 @@ export function initLiveSocket(httpServer: any) {
         return next(new AppError(401, 'AUTH_ERROR', 'Token required'));
       }
 
-      socket.userId = 'temp-user-id';
-      socket.role = 'teacher';
+      authSocket.userId = 'temp-user-id';
+      authSocket.role = 'teacher';
       next();
     }
-    catch (err: any) {
+    catch {
       next(new AppError(401, 'AUTH_ERROR', 'Invalid token'));
     }
   });
 
-  io.on('connection', (socket: AuthenticatedSocket) => {
-    const userId = socket.userId!;
-    const role = socket.role!;
+  io.on('connection', (socket) => {
+    const authSocket = socket as AuthenticatedSocket;
+    const role = authSocket.role;
 
     // Client joins a quiz session
-    socket.on('session:join', (sessionId: string, callback: (error?: string) => void) => {
+    authSocket.on('session:join', (sessionId: string, callback: SessionAck) => {
       try {
-        (socket as any).quizId = sessionId;
-        (socket as any).join(sessionId);
+        authSocket.quizId = sessionId;
+        authSocket.join(sessionId);
 
-        const sessionData = quizSessions.get(sessionId) || new Map();
+        const sessionData = quizSessions.get(sessionId) || new Map<string, unknown>();
         quizSessions.set(sessionId, sessionData);
 
         const state = {
@@ -56,84 +64,93 @@ export function initLiveSocket(httpServer: any) {
           currentQuestion: null,
         };
 
-        socket.emit('session:state', state);
+        authSocket.emit('session:state', state);
 
         if (role === 'teacher' || role === 'admin') {
-          socket.emit('question:open', { maxAttempts: 1 });
+          authSocket.emit('question:open', { maxAttempts: 1 });
         }
 
         callback();
       }
-      catch (callbackErr: any) {
-        callback(callbackErr.message);
-        socket.emit('error', { code: 'INTERNAL_SERVER_ERROR', message: callbackErr.message });
+      catch (callbackErr: unknown) {
+        callback(errorMessage(callbackErr));
+        authSocket.emit('error', {
+          code: 'INTERNAL_SERVER_ERROR',
+          message: errorMessage(callbackErr),
+        });
       }
     });
 
     // Host advances to next question
-    socket.on('session:next', (callback: (error?: string) => void) => {
+    authSocket.on('session:next', (callback: SessionAck) => {
       try {
         if (role !== 'teacher' && role !== 'admin') {
           return callback('Only teachers can advance');
         }
-        if (socket.quizId) {
-          io.to(socket.quizId).emit('session:next');
+        if (authSocket.quizId) {
+          io.to(authSocket.quizId).emit('session:next');
         }
         callback();
       }
-      catch (callbackErr: any) {
-        callback(callbackErr.message);
+      catch (callbackErr: unknown) {
+        callback(errorMessage(callbackErr));
       }
     });
 
     // Host ends the session
-    socket.on('session:end', (callback: (error?: string) => void) => {
+    authSocket.on('session:end', (callback: SessionAck) => {
       try {
         if (role !== 'teacher' && role !== 'admin') {
           return callback('Only teachers can end');
         }
-        if (socket.quizId) {
-          io.to(socket.quizId).emit('session:end');
-          quizSessions.delete(socket.quizId);
-          socket.quizId = undefined;
+        if (authSocket.quizId) {
+          io.to(authSocket.quizId).emit('session:end');
+          quizSessions.delete(authSocket.quizId);
+          authSocket.quizId = undefined;
         }
         callback();
       }
-      catch (callbackErr: any) {
-        callback(callbackErr.message);
+      catch (callbackErr: unknown) {
+        callback(errorMessage(callbackErr));
       }
     });
 
     // Student submits answer
-    socket.on('answer:submit', (data: { questionId: string; selectedOptionIds: string[] }, callback: (error?: string, ack?: any) => void) => {
-      try {
-        if (!socket.quizId) return callback('Not in a quiz session');
+    authSocket.on(
+      'answer:submit',
+      (data: { questionId: string; selectedOptionIds: string[] }, callback: AnswerAck) => {
+        try {
+          if (!authSocket.quizId) return callback('Not in a quiz session');
 
-        io.to(socket.quizId).emit('answer:count', {
-          questionId: data.questionId,
-          totalResponses: 0,
-          correctCount: 0,
-        });
+          io.to(authSocket.quizId).emit('answer:count', {
+            questionId: data.questionId,
+            totalResponses: 0,
+            correctCount: 0,
+          });
 
-        io.to(socket.quizId).emit('question:closed', {
-          questionId: data.questionId,
-          correctOptionIds: [],
-          distribution: { correct: false, selected: data.selectedOptionIds },
-        });
+          io.to(authSocket.quizId).emit('question:closed', {
+            questionId: data.questionId,
+            correctOptionIds: [],
+            distribution: { correct: false, selected: data.selectedOptionIds },
+          });
 
-        callback(null, { isCorrect: false, questionId: data.questionId });
-      }
-      catch (callbackErr: any) {
-        callback(callbackErr.message);
-        socket.emit('error', { code: 'INTERNAL_SERVER_ERROR', message: callbackErr.message });
-      }
-    });
+          callback(undefined, { isCorrect: false, questionId: data.questionId });
+        }
+        catch (callbackErr: unknown) {
+          callback(errorMessage(callbackErr));
+          authSocket.emit('error', {
+            code: 'INTERNAL_SERVER_ERROR',
+            message: errorMessage(callbackErr),
+          });
+        }
+      },
+    );
 
     // Disconnect
-    socket.on('disconnect', () => {
-      if (socket.quizId) {
-        quizSessions.delete(socket.quizId);
-        socket.quizId = undefined;
+    authSocket.on('disconnect', () => {
+      if (authSocket.quizId) {
+        quizSessions.delete(authSocket.quizId);
+        authSocket.quizId = undefined;
       }
     });
   });
