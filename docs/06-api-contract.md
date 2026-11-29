@@ -54,7 +54,7 @@ Common errors on protected routes: 401, 403, 404, 422. Roles: P public, S studen
 | DELETE | /questions/{questionId} | Own; not frozen; quiz not closed, deliberated or released; a published quiz must retain one question | 204 | 404, 409 |
 | POST | /quizzes/{quizId}/attempts | Enr; creates or resumes | 201 / 200 | 409 `WINDOW_CLOSED`, `NO_ATTEMPT_LEFT` |
 | GET | /attempts/{attemptId} | Self or Own | 200 | 404 |
-| PUT | /attempts/{attemptId}/answers/{questionId} | Self, in progress | 200 | 409 `DEADLINE_PASSED`, `ATTEMPT_ENDED` |
+| POST | /attempts/{attemptId}/answers | Self, in progress | 200 | 400 `VALIDATION_ERROR`, 403 `FORBIDDEN`, 409 `ATTEMPT_ENDED` |
 | POST | /attempts/{attemptId}/exits | Self, idempotent by `clientEventId` | 200 | 409 |
 | POST | /attempts/{attemptId}/heartbeat | Self | 200 | 409 |
 | POST | /attempts/{attemptId}/submit | Self, idempotent | 200 | 404 |
@@ -109,7 +109,7 @@ Start attempt response:
     "options": [ { "id": "o1", "text": "..." } ] } ],
   "answers": [] } }
 ```
-Save answer: `{ "selectedOptionIds": ["o1"], "clientSeq": 4 }` or `{ "text": "...", "clientSeq": 5 }`.
+Save answer: `{ "questionId": "q1", "selectedOptionIds": ["o1"], "clientSeq": 4 }` or `{ "questionId": "q2", "text": "...", "clientSeq": 5 }`. Re-saving the same `questionId` replaces the previous answer.
 Report exit: `{ "clientEventId": "uuid", "leftAt": "...", "durationMs": 4200 }` returns `{ "data": { "exitCount": 2, "remaining": 1, "ejected": false } }`.
 
 ## 5. WebSocket events (namespace `/live`)

@@ -28,11 +28,34 @@ class AttemptRemoteDataSource {
     return <String, dynamic>{};
   }
 
+  List<AttemptQuestion> _parseQuestions(dynamic value) {
+    if (value is! List) return const <AttemptQuestion>[];
+    return value.whereType<Map>().map((question) {
+      final options = question['options'];
+      return AttemptQuestion(
+        id: question['id']?.toString() ?? '',
+        type: question['type']?.toString() ?? 'single',
+        text: question['text']?.toString() ?? '',
+        points:
+            question['points'] is num ? (question['points'] as num).toInt() : 0,
+        options: options is List
+            ? options.whereType<Map>().map((option) {
+                return AttemptQuestionOption(
+                  id: option['id']?.toString() ?? '',
+                  text: option['text']?.toString() ?? '',
+                );
+              }).toList()
+            : const <AttemptQuestionOption>[],
+      );
+    }).toList();
+  }
+
   Attempt _parse(Map<String, dynamic> json) => Attempt(
         id: (json['id'] ?? json['_id'])?.toString() ?? '',
         status: (json['status'] ?? 'in_progress').toString(),
         exitCount:
             json['exitCount'] is num ? (json['exitCount'] as num).toInt() : 0,
+        questions: _parseQuestions(json['questions']),
       );
 
   Future<Attempt> startAttempt({

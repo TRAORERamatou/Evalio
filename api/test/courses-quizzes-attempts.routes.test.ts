@@ -5,6 +5,7 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Attempt } from '../src/modules/attempts/attempt.model.js';
 import { Course } from '../src/modules/courses/courses.model.js';
+import { Question } from '../src/modules/questions/question.model.js';
 import apiRoutes from '../src/routes/api.routes.js';
 
 const JWT_SECRET = 'a'.repeat(32);
@@ -103,7 +104,29 @@ describe('Courses, Enrollments, Quizzes & Attempts routes', () => {
   // test/enrollments/enrollment.routes.test.ts et test/quizzes/quiz.routes.test.ts
   // (routes déplacées vers les modules dans cette PR).
   describe('Attempts', () => {
-    it('POST /attempts starts an attempt and POST /attempts/:id/answers saves an answer', async () => {
+    const questionId = new Types.ObjectId();
+    const optionId = new Types.ObjectId();
+
+    beforeEach(() => {
+      // Le démarrage renvoie les questions de la tentative, sans isCorrect.
+      vi.spyOn(Question, 'find').mockReturnValue({
+        sort: () => ({
+          lean: async () => [
+            {
+              _id: questionId,
+              type: 'single',
+              text: 'Quelle couche contient les règles métier ?',
+              points: 100,
+              options: [
+                { id: optionId, text: 'Domaine', isCorrect: true },
+              ],
+            },
+          ],
+        }),
+      } as never);
+    });
+
+    it('POST /attempts expose les questions et POST /attempts/:id/answers conserve questionId', async () => {
       const unauth = await request(app).post('/api/v1/attempts').send({ quizId, courseId });
       expect(unauth.status).toBe(401);
 
@@ -117,31 +140,89 @@ describe('Courses, Enrollments, Quizzes & Attempts routes', () => {
         .send({ quizId: quizId.toString(), courseId: courseId.toString() });
       expect(started.status).toBe(201);
       expect(started.body.data.status).toBe('in_progress');
+      expect(started.body.data.answers).toEqual([]);
+      expect(started.body.data.questions).toEqual([
+        {
+          id: questionId.toString(),
+          type: 'single',
+          text: 'Quelle couche contient les règles métier ?',
+          points: 100,
+          options: [{ id: optionId.toString(), text: 'Domaine' }],
+        },
+      ]);
       expect(attemptSaveSpy).toHaveBeenCalledTimes(1);
 
       vi.spyOn(Attempt, 'findById').mockResolvedValue(null as never);
       const missingAttempt = await request(app)
         .post(`/api/v1/attempts/${attemptId}/answers`)
         .set('Authorization', `Bearer ${signToken(studentId, 'student')}`)
-        .send({ text: 'Ma réponse', clientSeq: 1 });
+        .send({ questionId: questionId.toString(), text: 'Ma réponse', clientSeq: 1 });
       expect(missingAttempt.status).toBe(404);
 
+      const answers: Array<Record<string, unknown>> = [];
       const fakeSave = vi.fn().mockResolvedValue(undefined);
       vi.spyOn(Attempt, 'findById').mockResolvedValue({
         _id: attemptId,
+        studentId,
         status: 'in_progress',
         exitCount: 0,
-        answers: [],
+        answers,
         save: fakeSave,
       } as never);
+
+      const invalid = await request(app)
+        .post(`/api/v1/attempts/${attemptId}/answers`)
+        .set('Authorization', `Bearer ${signToken(studentId, 'student')}`)
+        .send({ questionId: 'q1', selectedOptionIds: [optionId.toString()], clientSeq: 1 });
+      expect(invalid.status).toBe(400);
+      expect(invalid.body.error.code).toBe('VALIDATION_ERROR');
+
+      const forbidden = await request(app)
+        .post(`/api/v1/attempts/${attemptId}/answers`)
+        .set('Authorization', `Bearer ${signToken(new Types.ObjectId(), 'student')}`)
+        .send({ questionId: questionId.toString(), clientSeq: 1 });
+      expect(forbidden.status).toBe(403);
+      expect(forbidden.body.error.code).toBe('FORBIDDEN');
 
       const saved = await request(app)
         .post(`/api/v1/attempts/${attemptId}/answers`)
         .set('Authorization', `Bearer ${signToken(studentId, 'student')}`)
-        .send({ selectedOptionIds: ['opt1'], clientSeq: 1 });
+        .send({
+          questionId: questionId.toString(),
+          selectedOptionIds: [optionId.toString()],
+          clientSeq: 1,
+        });
       expect(saved.status).toBe(200);
       expect(saved.body.data.status).toBe('in_progress');
       expect(fakeSave).toHaveBeenCalledTimes(1);
+      expect(answers).toHaveLength(1);
+      expect(String(answers[0]!.questionId)).toBe(questionId.toString());
+      expect(answers[0]!.selectedOptionIds).toEqual([optionId.toString()]);
+
+      // Revenir sur la question et réenregistrer remplace la réponse.
+      const savedAgain = await request(app)
+        .post(`/api/v1/attempts/${attemptId}/answers`)
+        .set('Authorization', `Bearer ${signToken(studentId, 'student')}`)
+        .send({ questionId: questionId.toString(), text: 'Réponse révisée', clientSeq: 2 });
+      expect(savedAgain.status).toBe(200);
+      expect(answers).toHaveLength(1);
+      expect(answers[0]!.text).toBe('Réponse révisée');
+    });
+
+    it('POST /attempts/:id/answers refuse une tentative terminée', async () => {
+      vi.spyOn(Attempt, 'findById').mockResolvedValue({
+        _id: attemptId,
+        studentId,
+        status: 'submitted',
+        answers: [],
+        save: vi.fn(),
+      } as never);
+      const res = await request(app)
+        .post(`/api/v1/attempts/${attemptId}/answers`)
+        .set('Authorization', `Bearer ${signToken(studentId, 'student')}`)
+        .send({ questionId: questionId.toString(), text: 'Trop tard', clientSeq: 1 });
+      expect(res.status).toBe(409);
+      expect(res.body.error.code).toBe('ATTEMPT_ENDED');
     });
   });
 });

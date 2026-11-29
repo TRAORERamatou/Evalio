@@ -9,6 +9,7 @@ import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../core/widgets/pending_badge.dart';
+import '../../domain/entities/attempt.dart';
 import '../../domain/repositories/attempt_repository.dart';
 import '../cubit/attempt_cubit.dart';
 import '../cubit/attempt_state.dart';
@@ -123,6 +124,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
   String get _questionTitle {
     final custom = widget.title;
     if (custom != null && custom.isNotEmpty) return custom;
+    final fromApi = _questionAt(_nav.state.currentIndex);
+    if (fromApi != null && fromApi.text.isNotEmpty) return fromApi.text;
     if (widget.kind == QuestionKind.written) {
       return "Expliquez le rôle d'un Bloc dans la couche présentation.";
     }
@@ -147,19 +150,38 @@ class _QuestionScreenState extends State<QuestionScreen> {
         );
   }
 
+  Attempt? get _currentAttempt {
+    final state = _attempt.state;
+    if (state is AttemptReady) return state.attempt;
+    if (state is AttemptSaving) return state.attempt;
+    if (state is AttemptSaved) return state.attempt;
+    return null;
+  }
+
+  /// La question vient de la tentative démarrée côté serveur : son identifiant
+  /// est un ObjectId valide, attendu par `POST /attempts/:id/answers`.
+  AttemptQuestion? _questionAt(int index) => _currentAttempt?.questionAt(index);
+
+  String _optionId(AttemptQuestion? question, String label) {
+    if (question == null) return label;
+    for (final option in question.options) {
+      if (option.text == label) return option.id;
+    }
+    return label;
+  }
+
   /// Sauvegarde via le cubit métier : aucune écriture réseau ici.
   void _save({List<String>? optionIds, String? text}) {
-    String? attemptId;
-    final state = _attempt.state;
-    if (state is AttemptReady) attemptId = state.attempt.id;
-    if (state is AttemptSaved) attemptId = state.attempt.id;
-    if (attemptId == null) return;
+    final attempt = _currentAttempt;
+    if (attempt == null) return;
 
     _lastSavedIndex = _nav.state.currentIndex;
+    final question = _questionAt(_lastSavedIndex);
     _attempt.saveAnswer(
-      attemptId: attemptId,
-      questionId: 'q$_lastSavedIndex',
-      selectedOptionIds: optionIds,
+      attemptId: attempt.id,
+      questionId: question?.id,
+      selectedOptionIds:
+          optionIds?.map((label) => _optionId(question, label)).toList(),
       text: text,
       clientSeq: _seq++,
     );
@@ -291,7 +313,14 @@ class _QuestionScreenState extends State<QuestionScreen> {
   ) {
     final theme = Theme.of(context);
     final current = navState.currentIndex;
-    final options = widget.options.isEmpty ? _choiceOptions : widget.options;
+    final question = _questionAt(current);
+    final options = widget.options.isNotEmpty
+        ? widget.options
+        : question != null && question.options.isNotEmpty
+            ? question.options.map((option) => option.text).toList()
+            : _choiceOptions;
+    final written =
+        widget.kind == QuestionKind.written || question?.type == 'written';
 
     return SafeArea(
       child: Column(
@@ -339,7 +368,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 children: [
                   _QuestionCard(title: _questionTitle),
                   const SizedBox(height: 16),
-                  if (widget.kind == QuestionKind.choice)
+                  if (!written)
                     for (final option in options)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),

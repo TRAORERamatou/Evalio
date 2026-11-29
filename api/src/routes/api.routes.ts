@@ -4,10 +4,14 @@ import jwt from 'jsonwebtoken';
 import { authenticate, authorize, type AuthRequest } from '../modules/auth/auth.middleware.js';
 import { validateRegister, validateLogin } from '../modules/api-validation.js';
 import { validateCreateCourse } from '../modules/api-validation.js';
-import { validateSubmitAnswer } from '../modules/api-validation.js';
+import {
+  validateStartAttempt,
+  validateSubmitAnswer,
+} from '../modules/api-validation.js';
 import { User } from '../modules/users/users.model.js';
 import { Course } from '../modules/courses/courses.model.js';
 import { Attempt } from '../modules/attempts/attempt.model.js';
+import { Question } from '../modules/questions/question.model.js';
 
 const router = express.Router();
 
@@ -270,7 +274,7 @@ router.get('/courses/:courseId', authenticate, async (req: AuthRequest, res: Res
 // --- Attempt Routes (protected) ---
 router.use('/api/v1/attempts', authenticate);
 
-router.post('/attempts', authenticate, async (req: AuthRequest, res: Response) => {
+router.post('/attempts', authenticate, validateStartAttempt, async (req: AuthRequest, res: Response) => {
   try {
     const existing = await Attempt.countDocuments({
       quizId: req.body.quizId,
@@ -285,11 +289,28 @@ router.post('/attempts', authenticate, async (req: AuthRequest, res: Response) =
     });
     
     await attempt.save();
+
+    // Le serveur fournit les questions (sans les réponses correctes) : l'app
+    // peut alors sauvegarder une réponse avec un vrai questionId / optionId.
+    const questions = await Question.find(
+      { quizId: req.body.quizId },
+      { correctOptionIds: 0, gradingNotes: 0, 'options.isCorrect': 0 },
+    )
+      .sort({ position: 1 })
+      .lean();
     
     res.status(201).json({
       data: {
         id: attempt._id,
         status: attempt.status,
+        questions: questions.map((q) => ({
+          id: q._id,
+          type: q.type,
+          text: q.text,
+          points: q.points,
+          options: (q.options ?? []).map((o) => ({ id: o.id, text: o.text })),
+        })),
+        answers: [],
       },
     });
   } catch (error: any) {
@@ -315,14 +336,42 @@ router.post('/attempts/:attemptId/answers', authenticate, validateSubmitAnswer, 
       });
     }
     
-    // Save answer
-    attempt.answers.push({
+    if (String(attempt.studentId) !== req.user?._id) {
+      return res.status(403).json({
+        error: {
+          code: 'FORBIDDEN',
+          message: 'You are not allowed to save an answer on this attempt.',
+        },
+      });
+    }
+
+    if (attempt.status !== 'in_progress') {
+      return res.status(409).json({
+        error: {
+          code: 'ATTEMPT_ENDED',
+          message: 'This attempt is no longer in progress.',
+        },
+      });
+    }
+
+    // Une même question peut être révisée : on remplace sa réponse au lieu
+    // d'en empiler plusieurs (ex. retour arrière puis nouveau "Enregistrer").
+    const answers = attempt.answers ?? [];
+    const previous = answers.find(
+      (a) => String(a.questionId) === req.body.questionId,
+    );
+    const answer = {
       questionId: req.body.questionId,
       selectedOptionIds: req.body.selectedOptionIds,
       text: req.body.text,
       clientSeq: req.body.clientSeq,
       savedAt: new Date(),
-    });
+    };
+    if (previous) {
+      Object.assign(previous, answer);
+    } else {
+      answers.push(answer);
+    }
     
     await attempt.save();
     
