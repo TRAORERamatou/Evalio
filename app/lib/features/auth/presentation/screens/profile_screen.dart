@@ -11,6 +11,7 @@ import '../../domain/entities/profile_details.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../widgets/profile_avatar.dart';
 import '../../domain/entities/user.dart';
 
 /// SH-05 — Profil utilisateur, fidèle au frame Figma `1-2`.
@@ -99,20 +100,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Stack(
                           alignment: Alignment.bottomRight,
                           children: [
-                            CircleAvatar(
-                              radius: 52,
+                            ProfileAvatar(
+                              photoUrl: profile.photoUrl,
+                              initials: _initials(
+                                profile.firstName,
+                                profile.lastName,
+                              ),
                               backgroundColor:
                                   theme.colorScheme.primaryContainer,
-                              child: Text(
-                                _initials(
-                                  profile.firstName,
-                                  profile.lastName,
-                                ),
-                                style: AppTheme.titleStyle.copyWith(
-                                  fontSize: 34,
-                                  color: theme.colorScheme.onPrimaryContainer,
-                                ),
-                              ),
+                              foregroundColor:
+                                  theme.colorScheme.onPrimaryContainer,
                             ),
                             CircleAvatar(
                               radius: 14,

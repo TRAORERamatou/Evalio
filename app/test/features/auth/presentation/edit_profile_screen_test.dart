@@ -7,6 +7,7 @@ import 'package:evalio/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:evalio/features/auth/presentation/bloc/auth_event.dart';
 import 'package:evalio/features/auth/presentation/screens/edit_profile_screen.dart';
 import 'package:evalio/features/auth/presentation/screens/profile_screen.dart';
+import 'package:evalio/features/auth/presentation/widgets/profile_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -169,5 +170,83 @@ void main() {
 
     expect(find.text('BIT Koudougou'), findsOneWidget);
     expect(find.text('Informations à compléter'), findsNothing);
+  });
+
+  testWidgets('SH-05bis la photo de profil est saisie puis enregistrée',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(home: EditProfileScreen(user: user, dataSource: source)),
+    );
+    await tester.pumpAndSettle();
+
+    final avatar = find.ancestor(
+      of: find.byType(ProfileAvatar),
+      matching: find.byType(InkWell),
+    );
+    expect(avatar, findsOneWidget);
+    await tester.tap(avatar);
+    await tester.pumpAndSettle();
+    expect(find.text('Prendre une photo'), findsOneWidget);
+    expect(find.text('Choisir dans la galerie'), findsOneWidget);
+    expect(find.text('Saisir une URL ou un chemin'), findsOneWidget);
+    expect(find.text('Supprimer la photo'), findsOneWidget);
+
+    await tester.tap(find.text('Prendre une photo'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('seront disponibles'), findsOneWidget);
+    await tester.tap(find.text('Compris'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(avatar);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saisir une URL ou un chemin'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      'https://example.org/avatar.png',
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Enregistrer'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect((await source.read())!.photoUrl, 'https://example.org/avatar.png');
+  });
+
+  testWidgets('SH-05 affiche la photo enregistrée dans le profil',
+      (tester) async {
+    authBloc.add(const AuthLoggedIn(user));
+    await source.save(
+      const ProfileDetails(
+        firstName: 'Aminata',
+        lastName: 'Sawadogo',
+        email: 'amina@example.org',
+        photoUrl: 'https://example.org/avatar.png',
+      ),
+    );
+
+    await tester.pumpWidget(
+      BlocProvider<AuthBloc>.value(
+        value: authBloc,
+        child: MaterialApp(home: ProfileScreen(dataSource: source)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).photoUrl,
+      'https://example.org/avatar.png',
+    );
   });
 }

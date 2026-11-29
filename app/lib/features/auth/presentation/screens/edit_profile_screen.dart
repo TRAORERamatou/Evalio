@@ -9,6 +9,7 @@ import '../../domain/entities/profile_details.dart';
 import '../../domain/entities/user.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_state.dart';
+import '../widgets/profile_avatar.dart';
 
 /// Édition du profil étudiant (étudiants uniquement).
 ///
@@ -47,6 +48,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   late final ProfileLocalDataSource _source;
   User? _sessionUser;
+  String _photo = '';
   bool _saving = false;
 
   @override
@@ -107,6 +109,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _promotion.text = details.promotion;
     _studyYear.text = details.studyYear;
     _phone.text = details.phone;
+    _photo = details.photoUrl;
   }
 
   ProfileDetails _current() => ProfileDetails(
@@ -118,6 +121,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         promotion: _promotion.text.trim(),
         studyYear: _studyYear.text.trim(),
         phone: _phone.text.trim(),
+        photoUrl: _photo.trim(),
       );
 
   String? _required(String? value, String label) {
@@ -167,6 +171,82 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   void _refresh() => setState(() {});
 
+  /// Aucun plugin de caméra/galerie n'est déclaré dans le pubspec : les deux
+  /// premières options informent l'utilisateur, la troisième permet de saisir
+  /// une URL ou un chemin enregistré avec le profil.
+  Future<void> _showPhotoOptions() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Prendre une photo'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _showPhotoComingSoon();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choisir dans la galerie'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _showPhotoComingSoon();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.link_outlined),
+              title: const Text('Saisir une URL ou un chemin'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _showPhotoInput();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline),
+              title: const Text('Supprimer la photo'),
+              onTap: () {
+                setState(() => _photo = '');
+                Navigator.of(sheetContext).pop();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showPhotoComingSoon() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Photo de profil'),
+        content: const Text(
+          'La prise de photo et l\'accès à la galerie seront disponibles '
+          'dans une prochaine version. Vous pouvez dès maintenant saisir '
+          'une URL ou un chemin local.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Compris'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showPhotoInput() async {
+    final value = await showDialog<String>(
+      context: context,
+      builder: (_) => _PhotoInputDialog(initial: _photo),
+    );
+    if (value != null && mounted) setState(() => _photo = value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -192,11 +272,35 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       children: [
                         Row(
                           children: [
-                            CircleAvatar(
-                              backgroundColor:
-                                  theme.colorScheme.surfaceContainerHighest,
-                              child: Icon(Icons.person_outline,
-                                  color: theme.colorScheme.onSurface),
+                            InkWell(
+                              onTap: _showPhotoOptions,
+                              borderRadius: BorderRadius.circular(999),
+                              child: Stack(
+                                alignment: Alignment.bottomRight,
+                                children: [
+                                  ProfileAvatar(
+                                    photoUrl: _photo,
+                                    initials: _initials(
+                                      _firstName.text,
+                                      _lastName.text,
+                                    ),
+                                    radius: 28,
+                                    backgroundColor: theme
+                                        .colorScheme.surfaceContainerHighest,
+                                    foregroundColor:
+                                        theme.colorScheme.onSurface,
+                                  ),
+                                  CircleAvatar(
+                                    radius: 10,
+                                    backgroundColor: theme.colorScheme.primary,
+                                    child: Icon(
+                                      Icons.camera_alt_outlined,
+                                      size: 12,
+                                      color: theme.colorScheme.onPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -354,7 +458,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 const SizedBox(height: 12),
                 Text(
                   'Aucun serveur de mise à jour n\'est disponible : les '
-                  'modifications sont conservées sur cet appareil.',
+                  'modifications, y compris la photo de profil, sont '
+                  'conservées sur cet appareil.',
                   style: AppTheme.subtitleStyle.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     fontSize: 12,
@@ -369,6 +474,71 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
     );
   }
+}
+
+/// Dialogue de saisie de l'URL ou du chemin de la photo.
+///
+/// Le contrôleur appartient au dialogue : il est libéré quand la route est
+/// réellement détruite, et non dès le `pop()` (animation en cours).
+class _PhotoInputDialog extends StatefulWidget {
+  const _PhotoInputDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_PhotoInputDialog> createState() => _PhotoInputDialogState();
+}
+
+class _PhotoInputDialogState extends State<_PhotoInputDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Photo de profil'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Saisissez une URL (http/https) ou le chemin d\'un fichier '
+                'sur cet appareil.',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _controller,
+                decoration: const InputDecoration(
+                  hintText: 'https://exemple.fr/avatar.jpg',
+                  prefixIcon: Icon(Icons.image_outlined),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+            child: const Text('Enregistrer'),
+          ),
+        ],
+      );
+}
+
+String _initials(String firstName, String lastName) {
+  final a = firstName.trim().isNotEmpty ? firstName.trim()[0] : '?';
+  final b = lastName.trim().isNotEmpty ? lastName.trim()[0] : '';
+  return '$a$b'.toUpperCase();
 }
 
 class _Field extends StatelessWidget {

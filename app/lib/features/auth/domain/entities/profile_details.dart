@@ -18,6 +18,7 @@ class ProfileDetails extends Equatable {
     this.promotion = '',
     this.studyYear = '',
     this.phone = '',
+    this.photoUrl = '',
   });
 
   final String firstName;
@@ -28,6 +29,12 @@ class ProfileDetails extends Equatable {
   final String promotion;
   final String studyYear;
   final String phone;
+
+  /// URL (http/https) ou chemin local de la photo de profil.
+  ///
+  /// Aucun `image_picker` n'est utilisé : l'utilisateur saisit lui-même une
+  /// URL ou un chemin, stocké avec le reste du profil sur l'appareil.
+  final String photoUrl;
 
   /// Libellés affichés dans les formulaires, dans l'ordre de saisie.
   List<MapEntry<String, String>> get fields => [
@@ -82,6 +89,7 @@ class ProfileDetails extends Equatable {
     String? promotion,
     String? studyYear,
     String? phone,
+    String? photoUrl,
   }) =>
       ProfileDetails(
         firstName: firstName ?? this.firstName,
@@ -92,6 +100,7 @@ class ProfileDetails extends Equatable {
         promotion: promotion ?? this.promotion,
         studyYear: studyYear ?? this.studyYear,
         phone: phone ?? this.phone,
+        photoUrl: photoUrl ?? this.photoUrl,
       );
 
   Map<String, dynamic> toJson() => {
@@ -103,6 +112,7 @@ class ProfileDetails extends Equatable {
         'promotion': promotion,
         'studyYear': studyYear,
         'phone': phone,
+        'photoUrl': photoUrl,
       };
 
   factory ProfileDetails.fromJson(Map<String, dynamic> json) => ProfileDetails(
@@ -114,6 +124,7 @@ class ProfileDetails extends Equatable {
         promotion: json['promotion'] as String? ?? '',
         studyYear: json['studyYear'] as String? ?? '',
         phone: json['phone'] as String? ?? '',
+        photoUrl: json['photoUrl'] as String? ?? '',
       );
 
   @override
@@ -126,5 +137,6 @@ class ProfileDetails extends Equatable {
         promotion,
         studyYear,
         phone,
+        photoUrl,
       ];
 }
