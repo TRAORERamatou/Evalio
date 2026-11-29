@@ -12,13 +12,4 @@ abstract final class ApiEndpoints {
   static String course(String id) => '/courses/$id';
   static const String enrollments = '/enrollments';
   static String courseQuizzes(String id) => '/courses/$id/quizzes';
-
-  // Grading & deliberation (T26 / T27)
-  static String quizAttempts(String quizId) => '/quizzes/$quizId/attempts';
-  static String gradeAnswer(String attemptId, String questionId) =>
-      '/attempts/$attemptId/grades/$questionId';
-  static String attemptRevisions(String attemptId) =>
-      '/attempts/$attemptId/revisions';
-  static String deliberateQuiz(String quizId) => '/quizzes/$quizId/deliberate';
-  static String releaseQuiz(String quizId) => '/quizzes/$quizId/release';
 }

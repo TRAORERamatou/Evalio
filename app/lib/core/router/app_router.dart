@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/focus/presentation/focus_test_screen.dart';
-import '../../features/grading/presentation/bloc/grading_bloc.dart';
-import '../../features/grading/presentation/bloc/grading_event.dart';
-import '../../features/grading/presentation/pages/deliberation_page.dart';
-import '../../features/grading/presentation/pages/grading_page.dart';
-import '../di/get_it.dart';
 
 /// Configuration du router avec garde d'authentification.
 ///
@@ -43,28 +37,6 @@ class AppRouter {
         GoRoute(
           path: '/focus-test',
           builder: (context, state) => const FocusTestScreen(),
-        ),
-        GoRoute(
-          path: '/quizzes/:quizId/grading',
-          builder: (context, state) {
-            final quizId = state.pathParameters['quizId']!;
-            return BlocProvider(
-              create: (_) =>
-                  getIt<GradingBloc>()..add(GradingLoadRequested(quizId)),
-              child: GradingPage(quizId: quizId),
-            );
-          },
-        ),
-        GoRoute(
-          path: '/quizzes/:quizId/deliberate',
-          builder: (context, state) {
-            final quizId = state.pathParameters['quizId']!;
-            return BlocProvider(
-              create: (_) =>
-                  getIt<GradingBloc>()..add(GradingLoadRequested(quizId)),
-              child: DeliberationPage(quizId: quizId),
-            );
-          },
         ),
       ],
     );

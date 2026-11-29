@@ -11,10 +11,6 @@ import '../../features/courses/data/repositories/course_repository_impl.dart';
 import '../../features/courses/domain/repositories/course_repository.dart';
 import '../../features/focus/data/android_focus_monitor.dart';
 import '../../features/focus/domain/focus_monitor.dart';
-import '../../features/grading/data/datasources/grading_remote_data_source.dart';
-import '../../features/grading/data/repositories/grading_repository_impl.dart';
-import '../../features/grading/domain/repositories/grading_repository.dart';
-import '../../features/grading/presentation/bloc/grading_bloc.dart';
 import '../network/dio_client.dart';
 import '../storage/secure_storage.dart';
 
@@ -72,16 +68,5 @@ void setupLocator() {
       remote: getIt<CourseRemoteDataSource>(),
       local: getIt<CourseLocalDataSource>(),
     ),
-  );
-
-  // Feature : grading (T27)
-  getIt.registerLazySingleton<GradingRemoteDataSource>(
-    () => GradingRemoteDataSource(),
-  );
-  getIt.registerLazySingleton<GradingRepository>(
-    () => GradingRepositoryImpl(remote: getIt<GradingRemoteDataSource>()),
-  );
-  getIt.registerFactory<GradingBloc>(
-    () => GradingBloc(repository: getIt<GradingRepository>()),
   );
 }
