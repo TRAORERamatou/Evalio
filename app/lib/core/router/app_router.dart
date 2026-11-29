@@ -26,6 +26,11 @@ import '../../features/attempts/presentation/screens/submitted_screen.dart';
 import '../../core/navigation/back_guard.dart';
 import '../../core/navigation/main_shell.dart';
 import '../../core/widgets/info_screen.dart';
+import '../../features/live/presentation/screens/grade_sheet_screen.dart';
+import '../../features/live/presentation/screens/join_live_screen.dart';
+import '../../features/live/presentation/screens/live_leaderboard_screen.dart';
+import '../../features/live/presentation/screens/live_question_screen.dart';
+import '../../features/live/presentation/screens/live_review_screen.dart';
 import '../../features/quizzes/presentation/screens/quiz_list_screen.dart';
 import '../../features/results/presentation/screens/correction_screen.dart';
 import '../../features/results/presentation/screens/result_not_released_screen.dart';
@@ -93,6 +98,43 @@ class AppRouter {
                 GoRoute(
                   path: '/courses/join',
                   builder: (context, state) => const JoinCourseScreen(),
+                ),
+                GoRoute(
+                  path: '/live/join',
+                  builder: (context, state) => JoinLiveScreen(
+                    onJoined: (pin) => context.push('/live/$pin'),
+                    onBack: () => context.pop(),
+                  ),
+                ),
+                GoRoute(
+                  path: '/live/:sessionId',
+                  builder: (context, state) => LiveQuestionScreen(
+                    sessionId: state.pathParameters['sessionId'] ?? '',
+                    onSubmit: (_) => context.push(
+                        '/live/${state.pathParameters['sessionId']}/review'),
+                  ),
+                ),
+                GoRoute(
+                  path: '/live/:sessionId/review',
+                  builder: (context, state) => LiveReviewScreen(
+                    sessionId: state.pathParameters['sessionId'] ?? '',
+                    onContinue: () => context.push(
+                      '/live/${state.pathParameters['sessionId']}/leaderboard',
+                    ),
+                  ),
+                ),
+                GoRoute(
+                  path: '/live/:sessionId/leaderboard',
+                  builder: (context, state) => LiveLeaderboardScreen(
+                    sessionId: state.pathParameters['sessionId'] ?? '',
+                    onBackToCourse: () => context.go('/courses'),
+                  ),
+                ),
+                GoRoute(
+                  path: '/grade-sheets/:sheetId',
+                  builder: (context, state) => GradeSheetScreen(
+                    sheetId: state.pathParameters['sheetId'] ?? '',
+                  ),
                 ),
                 GoRoute(
                   path: '/attempts/:attemptId/result',

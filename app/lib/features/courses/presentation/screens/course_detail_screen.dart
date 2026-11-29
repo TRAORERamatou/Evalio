@@ -106,22 +106,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     return failure?.toString() ?? 'Impossible de charger ce cours.';
   }
 
-  void _showComingSoon(String message) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Fonctionnalité à venir'),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Compris'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -215,9 +199,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                       ),
                       children: [
                         _LiveCard(
-                          onJoin: () => _showComingSoon(
-                            'La session en direct sera disponible prochainement.',
-                          ),
+                          onJoin: () => context.push('/live/join'),
                         ),
                         const SizedBox(height: 28),
                         Text(
