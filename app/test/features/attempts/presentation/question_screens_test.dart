@@ -13,11 +13,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Faux dépôt : remplace l'API pour les tests d'écrans.
 class FakeAttemptRepository implements AttemptRepository {
-  FakeAttemptRepository({this.failing = false});
+  FakeAttemptRepository(
+      {this.failing = false, this.questions = const <AttemptQuestion>[]});
 
   final bool failing;
+  final List<AttemptQuestion> questions;
   int saveCalls = 0;
   int submitCalls = 0;
+  String? lastQuestionId;
   List<String>? lastOptions;
   String? lastText;
 
@@ -29,7 +32,11 @@ class FakeAttemptRepository implements AttemptRepository {
     if (failing) {
       throw ApiException(const ServerFailure(message: 'Réseau indisponible'));
     }
-    return const Attempt(id: 'a1', status: 'in_progress');
+    return Attempt(
+      id: 'a1',
+      status: 'in_progress',
+      questions: questions,
+    );
   }
 
   @override
@@ -41,6 +48,7 @@ class FakeAttemptRepository implements AttemptRepository {
     int? clientSeq,
   }) async {
     saveCalls++;
+    lastQuestionId = questionId;
     lastOptions = selectedOptionIds;
     lastText = text;
     return Attempt(id: attemptId, status: 'in_progress');
@@ -158,6 +166,63 @@ void main() {
       expect(nav.state.isPending(4), isFalse);
       expect(repo.saveCalls, 1);
       expect(repo.lastOptions, <String>['Domaine']);
+    });
+
+    testWidgets('sauvegarde le questionId et les optionId fournis par l API',
+        (tester) async {
+      final repo = FakeAttemptRepository(
+        questions: const <AttemptQuestion>[
+          AttemptQuestion(
+            id: '8d3b932938c7d3b57b586122',
+            type: 'single',
+            text: 'Quelle couche contient les règles métier ?',
+            options: <AttemptQuestionOption>[
+              AttemptQuestionOption(
+                id: '6b0c6addf9aaf24b8a418c54',
+                text: 'Présentation',
+              ),
+              AttemptQuestionOption(
+                id: '6b0c6addf9aaf24b8a418c55',
+                text: 'Domaine',
+              ),
+            ],
+          ),
+        ],
+      );
+      final attempt = await _startedCubit(repo);
+      final nav = QuestionNavCubit(total: 20, initialIndex: 1);
+      addTearDown(() {
+        attempt.close();
+        nav.close();
+      });
+
+      await tester.pumpWidget(
+        _app(
+          QuestionScreen(
+            courseId: 'c1',
+            quizId: 'q1',
+            index: 1,
+            attemptCubit: attempt,
+            navCubit: nav,
+            onNavigate: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Quelle couche contient les règles métier ?'),
+          findsOneWidget);
+      await tester.tap(find.text('Domaine'));
+      await tester.pumpAndSettle();
+
+      expect(repo.lastQuestionId, '8d3b932938c7d3b57b586122');
+      expect(repo.lastOptions, <String>['6b0c6addf9aaf24b8a418c55']);
+
+      // Le parcours vers la question suivante ne doit pas perdre la sauvegarde.
+      await tester.tap(find.text('Suivant'));
+      await tester.pumpAndSettle();
+      expect(nav.state.currentIndex, 2);
+      expect(repo.saveCalls, 1);
     });
 
     testWidgets('Précédent / Suivant / grille appellent les callbacks',

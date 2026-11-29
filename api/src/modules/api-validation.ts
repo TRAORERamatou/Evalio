@@ -168,15 +168,40 @@ export const validateCreateQuiz = (req: Request, res: Response, next: NextFuncti
 // Attempt validation schemas (from T06)
 // ---------------------------------------------------------------------------
 
+const objectId = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ObjectId');
+
+export const validateStartAttempt = (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = z
+      .object({
+        quizId: objectId,
+        courseId: objectId,
+      })
+      .parse({ quizId: req.body.quizId, courseId: req.body.courseId });
+    req.body = result;
+    next();
+  } catch (err: any) {
+    res.status(400).json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: err.issues[0]?.message || 'Invalid input',
+        details: err.issues.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
+      },
+    });
+  }
+};
+
 export const validateSubmitAnswer = (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = z
       .object({
-        selectedOptionIds: z.array(z.string()).optional(),
+        questionId: objectId,
+        selectedOptionIds: z.array(objectId).optional(),
         text: z.string().optional(),
         clientSeq: z.number().int().optional(),
       })
       .parse({
+        questionId: req.body.questionId,
         selectedOptionIds: req.body.selectedOptionIds,
         text: req.body.text,
         clientSeq: req.body.clientSeq,

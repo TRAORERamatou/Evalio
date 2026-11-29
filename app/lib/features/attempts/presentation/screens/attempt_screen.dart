@@ -65,12 +65,22 @@ class _AttemptScreenState extends State<AttemptScreen> {
     super.dispose();
   }
 
+  String _optionId(AttemptQuestion? question, String label) {
+    if (question == null) return label;
+    for (final option in question.options) {
+      if (option.text == label) return option.id;
+    }
+    return label;
+  }
+
   void _save(Attempt attempt) {
+    final question = attempt.questionAt(1);
     _cubit.saveAnswer(
       attemptId: attempt.id,
-      questionId: 'q1',
-      selectedOptionIds:
-          _selectedOption == null ? null : <String>[_selectedOption!],
+      questionId: question?.id,
+      selectedOptionIds: _selectedOption == null
+          ? null
+          : <String>[_optionId(question, _selectedOption!)],
       text: _answerController.text.trim().isEmpty
           ? null
           : _answerController.text.trim(),
@@ -138,6 +148,10 @@ class _AttemptScreenState extends State<AttemptScreen> {
               }
 
               final theme = Theme.of(context);
+              final question = attempt.questionAt(1);
+              final options = question != null && question.options.isNotEmpty
+                  ? question.options.map((option) => option.text).toList()
+                  : const <String>['A', 'B', 'C'];
               return SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -155,9 +169,11 @@ class _AttemptScreenState extends State<AttemptScreen> {
                     const SizedBox(height: 16),
                     Column(
                       children: [
-                        for (final option in ['A', 'B', 'C'])
+                        for (final option in options)
                           ListTile(
-                            title: Text('Option $option'),
+                            title: Text(
+                              question == null ? 'Option $option' : option,
+                            ),
                             leading: Icon(
                               _selectedOption == option
                                   ? Icons.radio_button_checked
