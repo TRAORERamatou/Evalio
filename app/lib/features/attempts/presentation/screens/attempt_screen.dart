@@ -50,7 +50,11 @@ class _AttemptScreenState extends State<AttemptScreen> {
     _injected = widget.cubit;
     // FLAG_SECURE uniquement pendant la tentative (pas sur les autres écrans).
     getIt<FocusMonitor>().setSecure(true);
-    _cubit.start(quizId: widget.quizId, courseId: widget.courseId);
+    // Le cubit peut être partagé avec les écrans questions/grille via le
+    // shell du router : on ne redémarre pas une tentative déjà en cours.
+    if (_cubit.state is AttemptInitial) {
+      _cubit.start(quizId: widget.quizId, courseId: widget.courseId);
+    }
   }
 
   @override
@@ -187,6 +191,33 @@ class _AttemptScreenState extends State<AttemptScreen> {
                       onPressed: () => _cubit.submit(),
                       icon: const Icon(Icons.send_outlined),
                       label: const Text('Soumettre'),
+                    ),
+                    const SizedBox(height: 16),
+                    // Accès aux écrans ST-06/ST-07 et ST-08.
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => context.push(
+                              '/courses/${widget.courseId}/quizzes/'
+                              '${widget.quizId}/attempt/questions/1',
+                            ),
+                            icon: const Icon(Icons.quiz_outlined),
+                            label: const Text('Question 1'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => context.push(
+                              '/courses/${widget.courseId}/quizzes/'
+                              '${widget.quizId}/attempt/grid?current=1',
+                            ),
+                            icon: const Icon(Icons.grid_view),
+                            label: const Text('Grille'),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 16),
                     Text(

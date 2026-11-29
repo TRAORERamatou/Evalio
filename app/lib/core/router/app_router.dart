@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/courses/presentation/screens/course_list_screen.dart';
@@ -8,8 +9,14 @@ import '../../features/auth/presentation/screens/invitation_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/profile_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../core/di/get_it.dart';
+import '../../features/attempts/domain/repositories/attempt_repository.dart';
+import '../../features/attempts/presentation/cubit/attempt_cubit.dart';
+import '../../features/attempts/presentation/cubit/question_nav_cubit.dart';
 import '../../features/attempts/presentation/screens/attempt_ended_screen.dart';
 import '../../features/attempts/presentation/screens/attempt_screen.dart';
+import '../../features/attempts/presentation/screens/question_grid_screen.dart';
+import '../../features/attempts/presentation/screens/question_screen.dart';
 import '../../features/attempts/presentation/screens/rules_screen.dart';
 import '../../features/attempts/presentation/screens/submitted_screen.dart';
 import '../../core/navigation/main_shell.dart';
@@ -118,12 +125,65 @@ class AppRouter {
             quizId: state.pathParameters['quizId'] ?? '',
           ),
         ),
-        GoRoute(
-          path: '/courses/:courseId/quizzes/:quizId/attempt',
-          builder: (context, state) => AttemptScreen(
-            courseId: state.pathParameters['courseId'] ?? '',
-            quizId: state.pathParameters['quizId'] ?? '',
-          ),
+        // La tentative, les questions et la grille partagent le même
+        // AttemptCubit et le même QuestionNavCubit grâce à ce shell.
+        ShellRoute(
+          builder: (context, state, child) {
+            final rawIndex = state.pathParameters['index'] ??
+                state.uri.queryParameters['current'];
+            return MultiBlocProvider(
+              providers: [
+                BlocProvider<AttemptCubit>(
+                  create: (_) =>
+                      AttemptCubit(repository: getIt<AttemptRepository>()),
+                ),
+                BlocProvider<QuestionNavCubit>(
+                  create: (_) => QuestionNavCubit(
+                    total: 20,
+                    initialIndex: int.tryParse(rawIndex ?? '') ?? 1,
+                  ),
+                ),
+              ],
+              child: child,
+            );
+          },
+          routes: [
+            GoRoute(
+              path: '/courses/:courseId/quizzes/:quizId/attempt',
+              builder: (context, state) => AttemptScreen(
+                courseId: state.pathParameters['courseId'] ?? '',
+                quizId: state.pathParameters['quizId'] ?? '',
+                cubit: context.read<AttemptCubit>(),
+              ),
+            ),
+            GoRoute(
+              path:
+                  '/courses/:courseId/quizzes/:quizId/attempt/questions/:index',
+              builder: (context, state) => QuestionScreen(
+                courseId: state.pathParameters['courseId'] ?? '',
+                quizId: state.pathParameters['quizId'] ?? '',
+                index: int.tryParse(state.pathParameters['index'] ?? '') ?? 1,
+                kind: state.uri.queryParameters['kind'] == 'written'
+                    ? QuestionKind.written
+                    : QuestionKind.choice,
+                attemptCubit: context.read<AttemptCubit>(),
+                navCubit: context.read<QuestionNavCubit>(),
+              ),
+            ),
+            GoRoute(
+              path: '/courses/:courseId/quizzes/:quizId/attempt/grid',
+              builder: (context, state) => QuestionGridScreen(
+                courseId: state.pathParameters['courseId'] ?? '',
+                quizId: state.pathParameters['quizId'] ?? '',
+                index: int.tryParse(
+                      state.uri.queryParameters['current'] ?? '',
+                    ) ??
+                    1,
+                attemptCubit: context.read<AttemptCubit>(),
+                navCubit: context.read<QuestionNavCubit>(),
+              ),
+            ),
+          ],
         ),
         GoRoute(
           path: '/attempt-ended',
