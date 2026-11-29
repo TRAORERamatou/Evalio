@@ -118,6 +118,7 @@ describe('Routes de tentative (soumission et détail)', () => {
       quizId: new Types.ObjectId(),
       courseId: new Types.ObjectId(),
       studentId: ownerId,
+      number: 1,
       status: 'submitted',
     });
     await expect(attempt.validate()).resolves.toBeUndefined();

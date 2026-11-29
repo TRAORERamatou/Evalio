@@ -19,6 +19,7 @@
 | [ai-usage.md](ai-usage.md) | AI usage log |
 | [14-ui-design.md](14-ui-design.md) | UI design: tokens, navigation, all screens |
 | [15-guide-deploiement.md](15-guide-deploiement.md) | Deployment guide: Atlas, Render, Vercel and the values the Team Lead must supply |
+| [16-inventaire-ecarts.md](16-inventaire-ecarts.md) | Inventaire vérifié des écarts API, app Flutter et web/PWA, par rôle et par tâche |
 | [adr/](adr/README.md) | Architecture decision records |
 
 ## Design document (milestone 1)

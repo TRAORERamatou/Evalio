@@ -1,6 +1,6 @@
 # Evalio
 
-Evalio is an Android platform for class quizzes and online assignments (topic T17 - QuizArena). Teachers assess with timed, server-enforced quizzes, grade them and deliver traceable results.
+Evalio is an assessment platform for class quizzes and online assignments (topic T17 - QuizArena). The native Flutter app is for **students**; teachers use the **Next.js web PWA** (`web/`) for authoring, monitoring, grading and deliberation. Timed, server-enforced quizzes and traceable results are shared by both clients.
 
 **Status:** design phase.
 
@@ -23,6 +23,8 @@ cd api && cp .env.example .env   # fill in the values
 npm ci && npm run dev
 # second terminal, Android emulator
 cd app && flutter pub get && flutter run
+# third terminal, teacher PWA
+cd web && npm install && npm run dev
 ```
 On a real phone, pass `--dart-define=API_URL=<reachable API URL>`. Use HTTPS (release builds block plain HTTP).
 

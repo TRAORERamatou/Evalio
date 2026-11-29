@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -34,6 +35,7 @@ void main() {
   );
 
   setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     repo = MockAuthRepository();
     local = MockLocal();
     when(() => local.readAccessToken()).thenAnswer((_) async => null);
@@ -51,7 +53,7 @@ void main() {
   testWidgets('SH-02 login renders email/password and CTA', (tester) async {
     await tester.pumpWidget(MaterialApp(home: LoginScreen(cubit: loginCubit)));
     expect(find.text('Content de vous revoir'), findsOneWidget);
-    expect(find.text('Se connecter  →'), findsOneWidget);
+    expect(find.text('Se connecter'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(2));
   });
 
@@ -59,7 +61,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(home: RegisterScreen(cubit: registerCubit)),
     );
-    expect(find.text('Créer mon compte  →'), findsOneWidget);
+    expect(find.text('Créer mon compte'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(5));
   });
 
@@ -75,6 +77,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Aminata Sawadogo'), findsOneWidget);
     expect(find.text('amina@example.org'), findsOneWidget);
+    expect(find.text('Informations à compléter'), findsOneWidget);
+    expect(find.text('5 informations manquantes'), findsOneWidget);
+    expect(find.text('Compléter mon profil'), findsOneWidget);
+    expect(find.byTooltip('Modifier le profil'), findsOneWidget);
     expect(find.text('Se déconnecter'), findsOneWidget);
   });
 
@@ -88,7 +94,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: LoginScreen(cubit: loginCubit)));
     await tester.enterText(find.byType(TextField).at(0), 'amina@example.org');
     await tester.enterText(find.byType(TextField).at(1), 'password123');
-    await tester.tap(find.text('Se connecter  →'));
+    await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
     verify(
       () => repo.login(

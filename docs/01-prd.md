@@ -24,7 +24,11 @@ Evalio is an Android assessment platform that lets schools run quizzes and onlin
 Long-term goal (after the course): a lower-cost alternative adapted to the local context, piloted at our school.
 
 ## 4. Non-goals for this project
-Room management and invigilator planning, payments, webcam proctoring, iOS, web client, guaranteed prevention of cheating.
+Room management and invigilator planning, payments, webcam proctoring, iOS, guaranteed prevention of cheating.
+
+## 4b. Platform decision (29 November 2026)
+The native Flutter app targets **students only**. Teachers use a **web PWA** (Next.js + TypeScript, `web/`) on desktop and mobile browsers: quiz authoring, attempt monitoring, grading, deliberation and results. This replaces the earlier wording listing "web client" as a non-goal. Admin and super-admin screens remain SHOULD and are web-only.
+
 
 ## 5. Users
 | Actor | Needs |
