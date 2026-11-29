@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/top_bar_actions.dart';
 import '../../../../core/widgets/missing_badge.dart';
 import '../../data/datasources/profile_local_data_source.dart';
 import '../../domain/entities/profile_details.dart';
@@ -67,26 +68,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Image.asset('assets/images/evalio-logo.png', height: 32),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            tooltip: 'Modifier le profil',
-            onPressed: () => context.push('/profile/edit'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.notifications_none_outlined),
-            tooltip: 'Notifications',
-            onPressed: () => context.push('/notifications'),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: CircleAvatar(
-              backgroundColor: theme.colorScheme.primaryContainer,
-              child: Icon(Icons.person,
-                  color: theme.colorScheme.onPrimaryContainer),
-            ),
-          ),
-        ],
+        actions: const [TopBarActions(showEdit: true)],
       ),
       body: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) {

@@ -7,6 +7,7 @@ import '../../features/appeals/presentation/screens/appeals_screen.dart';
 import '../../features/courses/presentation/screens/course_detail_screen.dart';
 import '../../features/courses/presentation/screens/course_list_screen.dart';
 import '../../features/courses/presentation/screens/join_course_screen.dart';
+import '../../features/auth/presentation/screens/edit_profile_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/invitation_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
@@ -105,6 +106,10 @@ class AppRouter {
                 GoRoute(
                   path: '/profile',
                   builder: (context, state) => const ProfileScreen(),
+                ),
+                GoRoute(
+                  path: '/profile/edit',
+                  builder: (context, state) => const EditProfileScreen(),
                 ),
                 GoRoute(
                   path: '/notifications',

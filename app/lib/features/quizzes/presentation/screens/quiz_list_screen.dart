@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/get_it.dart';
+import '../../../../core/widgets/top_bar_actions.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
@@ -47,7 +48,8 @@ class _QuizListScreenState extends State<QuizListScreen> {
     return BlocProvider<QuizListCubit>.value(
       value: _cubit,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Quizzes')),
+        appBar: AppBar(
+            title: const Text('Quizzes'), actions: const [TopBarActions()]),
         body: BlocBuilder<QuizListCubit, QuizListState>(
           builder: (context, state) {
             if (state is QuizListInitial || state is QuizListLoading) {

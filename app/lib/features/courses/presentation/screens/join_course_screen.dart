@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/get_it.dart';
+import '../../../../core/widgets/top_bar_actions.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../domain/repositories/course_repository.dart';
 import '../cubit/join_course_cubit.dart';
@@ -91,7 +92,10 @@ class _JoinCourseViewState extends State<JoinCourseView> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Rejoindre un cours')),
+        appBar: AppBar(
+          title: const Text('Rejoindre un cours'),
+          actions: const [TopBarActions()],
+        ),
         body: BlocBuilder<JoinCourseCubit, JoinCourseState>(
           builder: (context, state) {
             if (state is JoinCourseFailure) {

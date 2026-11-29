@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/top_bar_actions.dart';
 
 /// Écran ST-15 : formulaire de réclamation pédagogique.
 ///
@@ -117,21 +118,7 @@ class _AppealFormScreenState extends State<AppealFormScreen> {
         automaticallyImplyLeading: false,
         toolbarHeight: 72,
         title: Image.asset('assets/images/evalio-logo.png', height: 32),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: CircleAvatar(
-              backgroundColor: scheme.surfaceContainerHighest,
-              child: Text(
-                'AS',
-                style: AppTheme.subtitleStyle.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-        ],
+        actions: const [TopBarActions()],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

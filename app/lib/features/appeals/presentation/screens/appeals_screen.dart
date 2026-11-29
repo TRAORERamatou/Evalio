@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/top_bar_actions.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
@@ -58,21 +59,7 @@ class _AppealsScreenState extends State<AppealsScreen> {
         automaticallyImplyLeading: false,
         toolbarHeight: 72,
         title: Image.asset('assets/images/evalio-logo.png', height: 32),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: CircleAvatar(
-              backgroundColor: scheme.surfaceContainerHighest,
-              child: Text(
-                'AS',
-                style: AppTheme.subtitleStyle.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-        ],
+        actions: const [TopBarActions()],
       ),
       body: ListView(
         padding: const EdgeInsets.only(

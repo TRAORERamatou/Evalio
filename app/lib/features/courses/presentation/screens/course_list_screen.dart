@@ -11,6 +11,7 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../core/widgets/offline_banner.dart';
+import '../../../../core/widgets/top_bar_actions.dart';
 import '../../domain/entities/course.dart';
 import '../../domain/repositories/course_repository.dart';
 import '../bloc/course_list_bloc.dart';
@@ -128,6 +129,7 @@ class _CourseListViewState extends State<CourseListView> {
         automaticallyImplyLeading: false,
         toolbarHeight: 72,
         title: Image.asset('assets/images/evalio-logo.png', height: 34),
+        actions: const [TopBarActions()],
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'join-course-fab',
