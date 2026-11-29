@@ -183,6 +183,7 @@ describe('Courses, Enrollments, Quizzes & Attempts routes', () => {
       const unauth = await request(app).post('/api/v1/attempts').send({ quizId, courseId });
       expect(unauth.status).toBe(401);
 
+      vi.spyOn(Attempt, 'countDocuments').mockResolvedValue(0);
       const attemptSaveSpy = vi
         .spyOn(Attempt.prototype, 'save')
         .mockResolvedValue(undefined as never);
