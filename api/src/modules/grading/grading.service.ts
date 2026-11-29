@@ -6,9 +6,32 @@ import { Quiz } from '../quizzes/quiz.model.js';
 import { GradeRevision } from './grade-revision.model.js';
 import { assertCourseOwner } from './grading.policy.js';
 
-/** Sums awarded points (in hundredths) across all answers in an attempt. */
-export function computeAttemptScore(answers: Pick<IAttemptAnswer, 'awarded'>[]): number {
-  return answers.reduce((sum, ans) => sum + (ans.awarded ?? 0), 0);
+/** Maps questionId to correct option IDs for a quiz. */
+type CorrectOptionsMap = Record<string, Types.ObjectId[]>;
+
+/** Sums points across all answers in an attempt, accounting for auto-graded QCM. */
+export function computeAttemptScore(
+  answers: Pick<IAttemptAnswer, 'awarded' | 'selectedOptionIds' | 'questionId'>[],
+  correctOptions: CorrectOptionsMap,
+  questionPoints: Record<string, number>,
+): number {
+  return answers.reduce((sum, ans) => {
+    const qId = ans.questionId.toString();
+    const correct = correctOptions[qId] ?? [];
+    const selected = ans.selectedOptionIds ?? [];
+    // QCM: si des options sélectionnées, vérifier la correspondance
+    if (selected.length > 0 && correct.length > 0) {
+      const selectedSet = new Set(selected.map(id => id.toString()));
+      const correctSet = new Set(correct.map(id => id.toString()));
+      const isCorrect = selectedSet.size === correctSet.size && [...selectedSet].every(s => correctSet.has(s));
+      if (isCorrect) {
+        return sum + (questionPoints[qId] ?? 0);
+      }
+      return sum;
+    }
+    // Written or manually graded: use awarded value
+    return sum + (ans.awarded ?? 0);
+  }, 0);
 }
 
 /** Returns true when every written question in the quiz has a numeric awarded grade. */
@@ -84,10 +107,19 @@ export async function gradeAnswer(input: GradeAnswerInput) {
     });
   }
 
-  const writtenQuestions = await Question.find({ quizId: quiz._id, type: 'written' }).select('_id');
+const writtenQuestions = await Question.find({ quizId: quiz._id, type: 'written' }).select('_id');
   const writtenIds = writtenQuestions.map((q: Pick<IQuestion, '_id'>) => q._id.toString());
 
-  attempt.score = computeAttemptScore(attempt.answers);
+  // Build maps for auto-grading QCM
+  const allQuestions = (await Question.find({ quizId: quiz._id }).select('correctOptionIds points _id')) || [];
+  const correctOptions: CorrectOptionsMap = {};
+  const questionPoints: Record<string, number> = {};
+  allQuestions.forEach((q) => {
+    correctOptions[q._id.toString()] = q.correctOptionIds?.map(id => id) ?? [];
+    questionPoints[q._id.toString()] = q.points ?? 0;
+  });
+
+  attempt.score = computeAttemptScore(attempt.answers, correctOptions, questionPoints);
   attempt.status = areWrittenQuestionsGraded(writtenIds, attempt.answers)
     ? 'graded'
     : 'pending_grading';

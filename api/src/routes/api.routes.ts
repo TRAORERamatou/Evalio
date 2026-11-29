@@ -9,6 +9,8 @@ import { User } from '../modules/users/users.model.js';
 import { Course } from '../modules/courses/courses.model.js';
 import { Quiz } from '../modules/quizzes/quiz.model.js';
 import { Attempt } from '../modules/attempts/attempt.model.js';
+import { Question } from '../modules/questions/question.model.js';
+import { assertCourseOwner } from '../modules/grading/grading.policy.js';
 
 const router = express.Router();
 
@@ -343,6 +345,529 @@ router.get('/quizzes', authenticate, async (req: AuthRequest, res: Response) => 
         message: error.message,
       },
     });
+  }
+});
+
+// --- Quiz by ID (protected) ---
+router.get('/quizzes/:quizId', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const quiz = await Quiz.findById(req.params.quizId);
+    if (!quiz) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found.',
+        },
+      });
+    }
+    // Students see quiz without questions; teachers/owners see full details
+    const isStudent = req.user?.role === 'student';
+    const isOwner = quiz.authorId.toString() === req.user?._id;
+    if (isStudent && !isOwner) {
+      // Students see basic info without questions
+      return res.json({
+        data: {
+          id: quiz._id,
+          title: quiz.title,
+          status: quiz.status,
+          durationSec: quiz.durationSec,
+          opensAt: quiz.opensAt,
+          closesAt: quiz.closesAt,
+        },
+      });
+    }
+    res.json({ data: quiz });
+  } catch (error: any) {
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+      },
+    });
+  }
+});;
+
+// PATCH /quizzes/{quizId} - Owner only, non gelé
+router.patch('/quizzes/:quizId', authenticate, authorize('teacher', 'admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const quiz = await Quiz.findById(req.params.quizId);
+    if (!quiz) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found.',
+        },
+      });
+    }
+    await assertCourseOwner(quiz.courseId.toString(), req.user!._id.toString());
+    const allowedStatuses = ['draft', 'published', 'closed'];
+    if (req.body.status && !allowedStatuses.includes(req.body.status as string)) {
+      return res.status(400).json({
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid status value.',
+        },
+      });
+    }
+    if (req.body.status) quiz.status = req.body.status as 'draft' | 'published' | 'closed' | 'deliberated' | 'released';
+    if (req.body.title) quiz.title = req.body.title;
+    if (req.body.instructions) quiz.instructions = req.body.instructions;
+    if (req.body.durationSec) quiz.durationSec = req.body.durationSec;
+    if (req.body.opensAt) quiz.opensAt = req.body.opensAt;
+    if (req.body.closesAt) quiz.closesAt = req.body.closesAt;
+    await quiz.save();
+    res.json({ data: { id: quiz._id, status: quiz.status } });
+  } catch (error: any) {
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+      },
+    });
+  }
+});;
+
+// DELETE /quizzes/{quizId} - Owner only, draft only
+router.delete('/quizzes/:quizId', authenticate, authorize('teacher', 'admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const quiz = await Quiz.findById(req.params.quizId);
+    if (!quiz) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found.',
+        },
+      });
+    }
+    await assertCourseOwner(quiz.courseId.toString(), req.user!._id.toString());
+    if (quiz.status !== 'draft') {
+      return res.status(409).json({
+        error: {
+          code: 'CONFLICT',
+          message: 'Only draft quizzes can be deleted.',
+        },
+      });
+    }
+    await quiz.deleteOne();
+    res.status(204).send();
+  } catch (error: any) {
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+      },
+    });
+  }
+});;
+
+// POST /quizzes/{quizId}/publish - Owner only
+router.post('/quizzes/:quizId/publish', authenticate, authorize('teacher', 'admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const quiz = await Quiz.findById(req.params.quizId);
+    if (!quiz) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found.',
+        },
+      });
+    }
+    await assertCourseOwner(quiz.courseId.toString(), req.user!._id.toString());
+    if (quiz.status !== 'draft') {
+      return res.status(409).json({
+        error: {
+          code: 'CONFLICT',
+          message: 'Only draft quizzes can be published.',
+        },
+      });
+    }
+    // Vérifier qu'il y a des questions
+    const questionCount = await Question.countDocuments({ quizId: quiz._id });
+    if (questionCount === 0) {
+      return res.status(409).json({
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Cannot publish a quiz with no questions.',
+        },
+      });
+    }
+    quiz.status = 'published';
+    await quiz.save();
+    res.json({ data: { id: quiz._id, status: quiz.status } });
+  } catch (error: any) {
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+      },
+    });
+  }
+});;
+
+// POST /quizzes/{quizId}/unpublish - Owner, aucune tentative en cours
+router.post('/quizzes/:quizId/unpublish', authenticate, authorize('teacher', 'admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const quiz = await Quiz.findById(req.params.quizId);
+    if (!quiz) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found.',
+        },
+      });
+    }
+    await assertCourseOwner(quiz.courseId.toString(), req.user!._id.toString());
+    const inProgressCount = await Attempt.countDocuments({
+      quizId: quiz._id,
+      status: 'in_progress',
+    });
+    if (inProgressCount > 0) {
+      return res.status(409).json({
+        error: {
+          code: 'CONFLICT',
+          message: 'Cannot unpublish: there are in-progress attempts.',
+        },
+      });
+    }
+    quiz.status = 'draft';
+    await quiz.save();
+    res.json({ data: { id: quiz._id, status: quiz.status } });
+  } catch (error: any) {
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+      },
+    });
+  }
+});;
+
+// POST /quizzes/{quizId}/close - Owner only
+router.post('/quizzes/:quizId/close', authenticate, authorize('teacher', 'admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const quiz = await Quiz.findById(req.params.quizId);
+    if (!quiz) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found.',
+        },
+      });
+    }
+    await assertCourseOwner(quiz.courseId.toString(), req.user!._id.toString());
+    quiz.status = 'closed';
+    await quiz.save();
+    res.json({ data: { id: quiz._id, status: quiz.status } });
+  } catch (error: any) {
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+      },
+    });
+  }
+});;
+
+// --- Questions under a quiz (protected) ---
+router.get('/quizzes/:quizId/questions', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    const quiz = await Quiz.findById(req.params.quizId);
+    if (!quiz) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found.',
+        },
+      });
+    }
+    // Only owner can see questions
+    const isOwner = quiz.authorId.toString() === req.user?._id;
+    if (!isOwner) {
+      return res.status(403).json({
+        error: {
+          code: 'FORBIDDEN',
+          message: 'Only the quiz owner can see questions.',
+        },
+      });
+    }
+    const questions = await Question.find({ quizId: quiz._id }).select('-gradingNotes');
+    res.json({ data: questions });
+  } catch (error: any) {
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+      },
+    });
+  }
+});;
+
+router.post('/quizzes/:quizId/questions', authenticate, authorize('teacher', 'admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const quiz = await Quiz.findById(req.params.quizId);
+    if (!quiz) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found.',
+        },
+      });
+    }
+    await assertCourseOwner(quiz.courseId.toString(), req.user!._id.toString());
+    const { text, type, points, options, correctOptionIds, timeLimitSec } = req.body;
+    const position = (await Question.countDocuments({ quizId: quiz._id })) + 1 || 1;
+    const question = new Question({
+      quizId: quiz._id,
+      position,
+      type,
+      text,
+      points,
+      options: options || [],
+      correctOptionIds: correctOptionIds || [],
+      timeLimitSec,
+    });
+    await question.save();
+    res.status(201).json({ data: { id: question._id, position: question.position } });
+  } catch (error: any) {
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+      },
+    });
+  }
+});;
+
+// PATCH /questions/{questionId} - Owner only, non gelé
+router.patch('/questions/:questionId', authenticate, authorize('teacher', 'admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const question = await Question.findById(req.params.questionId);
+    if (!question) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Question not found.',
+        },
+      });
+    }
+    await assertCourseOwner(question.quizId.toString(), req.user!._id.toString());
+    const allowed = ['text', 'points', 'options', 'timeLimitSec', 'correctOptionIds'];
+    for (const key of Object.keys(req.body)) {
+      if (allowed.includes(key)) {
+        switch (key) {
+          case 'text':
+            question.text = req.body.text;
+            break;
+          case 'points':
+            question.points = req.body.points;
+            break;
+          case 'options':
+            question.options = req.body.options;
+            break;
+          case 'timeLimitSec':
+            question.timeLimitSec = req.body.timeLimitSec;
+            break;
+          case 'correctOptionIds':
+            question.correctOptionIds = req.body.correctOptionIds;
+            break;
+        }
+      }
+    }
+    await question.save();
+    res.json({ data: { id: question._id } });
+  } catch (error: any) {
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+      },
+    });
+  }
+});;
+
+// DELETE /questions/{questionId} - Owner only, non gelé
+router.delete('/questions/:questionId', authenticate, authorize('teacher', 'admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const question = await Question.findById(req.params.questionId);
+    if (!question) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Question not found.',
+        },
+      });
+    }
+    await assertCourseOwner(question.quizId.toString(), req.user!._id.toString());
+    await question.deleteOne();
+    res.status(204).send();
+  } catch (error: any) {
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: error.message,
+      },
+    });
+  }
+});
+
+// --- Administration établissement (C1) ---
+router.get('/admin/programmes', authenticate, authorize('admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  res.json({ data: [] });
+});
+
+router.post('/admin/programmes', authenticate, authorize('admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { name, level } = req.body;
+    res.status(201).json({ data: { id: 'temp-id', name, level } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+router.get('/admin/cohorts', authenticate, authorize('admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  res.json({ data: [] });
+});
+
+router.post('/admin/cohorts', authenticate, authorize('admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { name, level, startDate } = req.body;
+    res.status(201).json({ data: { id: 'temp-id', name, level, startDate } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+router.get('/admin/classes', authenticate, authorize('admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  res.json({ data: [] });
+});
+
+router.post('/admin/classes', authenticate, authorize('admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { name, level, coordinator } = req.body;
+    res.status(201).json({ data: { id: 'temp-id', name, level, coordinator } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+router.patch('/admin/:resource/:id', authenticate, authorize('admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { resource, id } = req.params;
+    const updates = req.body;
+    res.json({ data: { id, resource, updated: Object.keys(updates) } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+router.delete('/admin/:resource/:id', authenticate, authorize('admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { resource, id } = req.params;
+    res.json({ data: { id, resource, deleted: true } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+router.put('/admin/grading-scale', authenticate, authorize('admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { scale } = req.body;
+    res.json({ data: { scale } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+router.get('/admin/invitations', authenticate, authorize('admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  res.json({ data: [] });
+});
+
+router.post('/admin/invitations', authenticate, authorize('admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { email, role } = req.body;
+    res.status(201).json({ data: { token: 'temp-token', email, role } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+router.put('/admin/teachers/:teacherId/assignments', authenticate, authorize('admin', 'super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { teacherId } = req.params;
+    const { courseId, role } = req.body;
+    res.json({ data: { teacherId, courseId, role } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+// --- Super administration (C2) ---
+router.get('/super/schools', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
+  res.json({ data: [] });
+});
+
+router.post('/super/schools', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { name, location } = req.body;
+    res.status(201).json({ data: { id: 'temp-id', name, location } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+router.patch('/super/schools/:schoolId', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { schoolId } = req.params;
+    const updates = req.body;
+    res.json({ data: { id: schoolId, updated: Object.keys(updates) } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+router.post('/super/schools/:schoolId/admins', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { schoolId } = req.params;
+    const { userId } = req.body;
+    res.json({ data: { schoolId, userId, role: 'admin' } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+router.get('/super/users', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
+  res.json({ data: [] });
+});
+
+router.get('/super/users', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { search, role, schoolId } = req.query;
+    res.json({ data: [], params: { search, role, schoolId } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+router.patch('/super/users/:userId', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { userId } = req.params;
+    const updates = req.body;
+    res.json({ data: { userId, updated: Object.keys(updates) } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+router.get('/super/stats', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
+  res.json({ data: { totalUsers: 0, totalCourses: 0, totalQuizzes: 0 } });
+});
+
+router.get('/super/audit-logs', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { actorId, action, from, to } = req.query;
+    res.json({ data: [], params: { actorId, action, from, to } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
   }
 });
 

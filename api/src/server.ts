@@ -2,12 +2,14 @@ import express, { Request, Response } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import mongoose from 'mongoose';
+import { createServer as createHTTPServer } from 'http';
 import { connectDB } from './config/db.js';
 import { loadEnv } from './config/env.js';
 import { errorHandler } from './modules/api-validation.js';
 import { applyRateLimiters } from './middleware/rate-limit.middleware.js';
 import { gradingRouter } from './modules/grading/grading.routes.js';
 import apiRoutes from './routes/api.routes.js';
+import { initLiveSocket } from './modules/live/live.service.js';
 
 const app = express();
 
@@ -22,6 +24,10 @@ applyRateLimiters(app);
 // --- Routes ---
 app.use('/api/v1', gradingRouter);
 app.use('/api/v1', apiRoutes);
+
+// --- WebSocket Gateway ---
+const httpServer = createHTTPServer(app);
+initLiveSocket(httpServer);
 
 // --- Global error handler ---
 app.use(errorHandler);
@@ -41,13 +47,13 @@ async function start() {
   const env = loadEnv();
   await connectDB(env.MONGODB_URI);
 
-  const server = app.listen(env.PORT, () => {
+  httpServer.listen(env.PORT, () => {
     console.log(`API running on port ${env.PORT} (${env.NODE_ENV})`);
   });
 
   const shutdown = async (signal: string) => {
     console.log(`Received ${signal}, shutting down gracefully...`);
-    server.close(async () => {
+    httpServer.close(async () => {
       await mongoose.disconnect();
       process.exit(0);
     });
@@ -61,4 +67,4 @@ if (process.env.NODE_ENV !== 'test') {
   void start();
 }
 
-export { app };
+export { app, httpServer };
