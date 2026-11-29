@@ -109,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextFormField).at(2), 'pas-un-email');
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
 
     expect(find.text('E-mail invalide'), findsOneWidget);
@@ -132,7 +132,7 @@ void main() {
     await tester.enterText(fields.at(5), 'CS27');
     await tester.enterText(fields.at(6), 'Licence 2');
     await tester.enterText(fields.at(7), '+226 70 12 34 56');
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
 
     final saved = await source.read();

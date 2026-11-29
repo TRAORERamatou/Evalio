@@ -184,7 +184,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final button = tester.widget<FilledButton>(find.byType(FilledButton));
+      final button = tester.widget<ButtonStyleButton>(
+        find.ancestor(
+          of: find.text('Envoyer ma réponse'),
+          matching: find.byWidgetPredicate(
+            (w) => w is FilledButton || w is ElevatedButton,
+          ),
+        ),
+      );
       expect(button.onPressed, isNull);
     });
 
