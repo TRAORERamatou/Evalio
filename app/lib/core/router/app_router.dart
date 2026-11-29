@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +14,7 @@ import '../../features/auth/presentation/screens/invitation_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/profile_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../core/di/get_it.dart';
 import '../../features/attempts/domain/repositories/attempt_repository.dart';
 import '../../features/attempts/presentation/cubit/attempt_cubit.dart';
@@ -43,12 +45,16 @@ import '../../features/focus/presentation/focus_test_screen.dart';
 class AppRouter {
   static GoRouter createRouter({
     required bool Function() isAuthenticated,
+    ValueListenable<bool>? checkingListenable,
+    ValueListenable<bool>? authListenable,
     Listenable? refreshListenable,
   }) {
     return GoRouter(
-      initialLocation: '/login',
+      initialLocation: '/splash',
       refreshListenable: refreshListenable,
       redirect: (context, state) {
+        // L'écran de démarrage gère lui-même la transition après vérification.
+        if (state.matchedLocation == '/splash') return null;
         final loggingIn = state.matchedLocation == '/login' ||
             state.matchedLocation == '/register' ||
             state.matchedLocation == '/forgot-password' ||
@@ -58,6 +64,13 @@ class AppRouter {
         return null;
       },
       routes: [
+        GoRoute(
+          path: '/splash',
+          builder: (context, state) => SplashScreen(
+            checking: checkingListenable,
+            authenticated: authListenable,
+          ),
+        ),
         GoRoute(
           path: '/login',
           builder: (context, state) => const LoginScreen(),

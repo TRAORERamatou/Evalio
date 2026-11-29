@@ -23,14 +23,18 @@ class EvalioApp extends StatefulWidget {
 class _EvalioAppState extends State<EvalioApp> {
   late final AuthBloc _authBloc;
   late final ValueNotifier<bool> _authNotifier;
+  late final ValueNotifier<bool> _checking;
 
   @override
   void initState() {
     super.initState();
     _authBloc = getIt<AuthBloc>();
     _authNotifier = ValueNotifier<bool>(_authBloc.state is Authenticated);
+    _checking = ValueNotifier<bool>(true);
     _authBloc.stream.listen((state) {
+      if (state is AuthLoading) return;
       _authNotifier.value = state is Authenticated;
+      _checking.value = false;
     });
     _authBloc.add(const AuthStarted());
   }
@@ -38,6 +42,7 @@ class _EvalioAppState extends State<EvalioApp> {
   @override
   void dispose() {
     _authNotifier.dispose();
+    _checking.dispose();
     super.dispose();
   }
 
@@ -52,7 +57,9 @@ class _EvalioAppState extends State<EvalioApp> {
         themeMode: ThemeMode.system,
         routerConfig: AppRouter.createRouter(
           isAuthenticated: () => _authNotifier.value,
-          refreshListenable: _authNotifier,
+          checkingListenable: _checking,
+          authListenable: _authNotifier,
+          refreshListenable: Listenable.merge([_authNotifier, _checking]),
         ),
         debugShowCheckedModeBanner: false,
       ),
