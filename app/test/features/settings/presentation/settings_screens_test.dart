@@ -175,7 +175,16 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: DeleteAccountScreen()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(
+      find
+          .ancestor(
+            of: find.text('Supprimer mon compte'),
+            matching: find.byWidgetPredicate(
+              (w) => w is FilledButton || w is ElevatedButton || w is ListTile,
+            ),
+          )
+          .last,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Supprimer mon compte ?'), findsOneWidget);
     expect(find.textContaining('Action irréversible'), findsWidgets);
@@ -185,17 +194,29 @@ void main() {
     expect(find.text('Confirmation finale'), findsOneWidget);
     expect(find.textContaining('SUPPRIMER'), findsWidgets);
 
-    FilledButton confirm = tester.widget<FilledButton>(
-      find.byType(FilledButton).last,
+    ButtonStyleButton confirm = tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text('Confirmer la suppression'),
+        matching: find.byWidgetPredicate(
+          (w) => w is FilledButton || w is ElevatedButton,
+        ),
+      ),
     );
     expect(confirm.onPressed, isNull);
 
     await tester.enterText(find.byType(TextField), 'SUPPRIMER');
     await tester.pumpAndSettle();
-    confirm = tester.widget<FilledButton>(find.byType(FilledButton).last);
+    confirm = tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text('Confirmer la suppression'),
+        matching: find.byWidgetPredicate(
+          (w) => w is FilledButton || w is ElevatedButton,
+        ),
+      ),
+    );
     expect(confirm.onPressed, isNotNull);
 
-    await tester.tap(find.byType(FilledButton).last);
+    await tester.tap(find.text('Confirmer la suppression'));
     await tester.pumpAndSettle();
     expect(
       find.textContaining('à venir'),

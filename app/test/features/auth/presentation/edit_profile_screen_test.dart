@@ -219,7 +219,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(
+      find.ancestor(
+        of: find.text('Enregistrer'),
+        matching: find.byWidgetPredicate(
+          (w) => w is FilledButton || w is ElevatedButton,
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     expect((await source.read())!.photoUrl, 'https://example.org/avatar.png');
   });
