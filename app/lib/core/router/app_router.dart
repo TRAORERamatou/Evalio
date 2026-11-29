@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/appeals/presentation/screens/appeal_form_screen.dart';
+import '../../features/appeals/presentation/screens/appeals_screen.dart';
+import '../../features/courses/presentation/screens/course_detail_screen.dart';
 import '../../features/courses/presentation/screens/course_list_screen.dart';
 import '../../features/courses/presentation/screens/join_course_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
@@ -98,17 +101,23 @@ class AppRouter {
                   path: '/courses',
                   builder: (context, state) => const CourseListScreen(),
                 ),
+                GoRoute(
+                  path: '/courses/:courseId',
+                  builder: (context, state) => CourseDetailScreen(
+                    courseId: state.pathParameters['courseId'] ?? '',
+                  ),
+                ),
               ],
             ),
             StatefulShellBranch(
               routes: [
                 GoRoute(
                   path: '/appeals',
-                  builder: (context, state) => const InfoScreen(
-                    title: 'Réclamations',
-                    message: 'Vous n\'avez pas encore de réclamation.',
-                    icon: Icons.report_outlined,
-                  ),
+                  builder: (context, state) => const AppealsScreen(),
+                ),
+                GoRoute(
+                  path: '/appeals/new',
+                  builder: (context, state) => const AppealFormScreen(),
                 ),
               ],
             ),
