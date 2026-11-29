@@ -36,6 +36,7 @@ import '../../features/live/presentation/screens/live_review_screen.dart';
 import '../../features/quizzes/presentation/screens/quiz_list_screen.dart';
 import '../../features/settings/presentation/screens/about_screen.dart';
 import '../../features/settings/presentation/screens/delete_account_screen.dart';
+import '../../features/settings/presentation/screens/help_support_screen.dart';
 import '../../features/settings/presentation/screens/history_screen.dart';
 import '../../features/settings/presentation/screens/legal_screen.dart';
 import '../../features/settings/presentation/screens/preferences_screen.dart';
@@ -228,12 +229,7 @@ class AppRouter {
                 ),
                 GoRoute(
                   path: '/help',
-                  builder: (context, state) => const InfoScreen(
-                    title: 'Guide & assistance',
-                    message:
-                        'Retrouvez ici l\'aide à l\'utilisation d\'Evalio.',
-                    icon: Icons.help_outline,
-                  ),
+                  builder: (context, state) => const HelpSupportScreen(),
                 ),
                 GoRoute(
                   path: SettingsRoutes.history,
