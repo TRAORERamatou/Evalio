@@ -1,14 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import express, { Response, NextFunction } from 'express';
+import { randomUUID } from 'node:crypto';
 import { authenticate, authorize, type AuthRequest } from '../modules/auth/auth.middleware.js';
-import { validateCreateCourse } from '../modules/api-validation.js';
-import {
-  validateStartAttempt,
-  validateSubmitAnswer,
-} from '../modules/api-validation.js';
+import { validateCreateCourse, validateStartAttempt, validateSubmitAnswer } from '../modules/api-validation.js';
+import { AppError } from '../core/errors.js';
 import { Course } from '../modules/courses/courses.model.js';
-import { Attempt } from '../modules/attempts/attempt.model.js';
-import { Question } from '../modules/questions/question.model.js';
+import {
+  getAttempt,
+  saveAnswerToAttempt,
+  startAttempt,
+  submitAttempt,
+} from '../modules/attempts/attempt.service.js';
 
 const router = express.Router();
 
@@ -91,150 +93,30 @@ router.get('/courses/:courseId', authenticate, async (req: AuthRequest, res: Res
 // --- Attempt Routes (protected) ---
 router.use('/api/v1/attempts', authenticate);
 
-router.post('/attempts', authenticate, validateStartAttempt, async (req: AuthRequest, res: Response) => {
+router.post('/attempts', authenticate, validateStartAttempt, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const existing = await Attempt.countDocuments({
-      quizId: req.body.quizId,
-      studentId: req.user?._id,
-    });
-    const attempt = new Attempt({
+    const data = await startAttempt({
       quizId: req.body.quizId,
       courseId: req.body.courseId,
-      studentId: req.user?._id,
-      number: existing + 1,
-      status: 'in_progress',
+      studentId: req.user!._id,
     });
-    
-    await attempt.save();
 
-    // Le serveur fournit les questions (sans les réponses correctes) : l'app
-    // peut alors sauvegarder une réponse avec un vrai questionId / optionId.
-    const questions = await Question.find(
-      { quizId: req.body.quizId },
-      { correctOptionIds: 0, gradingNotes: 0, 'options.isCorrect': 0 },
-    )
-      .sort({ position: 1 })
-      .lean();
-    
-    res.status(201).json({
-      data: {
-        id: attempt._id,
-        status: attempt.status,
-        questions: questions.map((q) => ({
-          id: q._id,
-          type: q.type,
-          text: q.text,
-          points: q.points,
-          options: (q.options ?? []).map((o) => ({ id: o.id, text: o.text })),
-        })),
-        answers: [],
-      },
-    });
-  } catch (error: any) {
-    res.status(500).json({
-      error: {
-        code: 'INTERNAL_SERVER_ERROR',
-        message: error.message,
-      },
-    });
+    res.status(201).json({ data });
+  } catch (error) {
+    next(error);
   }
 });
 
-router.post('/attempts/:attemptId/answers', authenticate, validateSubmitAnswer, async (req: AuthRequest, res: Response) => {
+router.post('/attempts/:attemptId/answers', authenticate, validateSubmitAnswer, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const attempt = await Attempt.findById(req.params.attemptId);
-    
-    if (!attempt) {
-      return res.status(404).json({
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Attempt not found.',
-        },
-      });
-    }
-    
-    if (String(attempt.studentId) !== req.user?._id) {
-      return res.status(403).json({
-        error: {
-          code: 'FORBIDDEN',
-          message: 'You are not allowed to save an answer on this attempt.',
-        },
-      });
-    }
-
-    if (attempt.status !== 'in_progress') {
-      return res.status(409).json({
-        error: {
-          code: 'ATTEMPT_ENDED',
-          message: 'This attempt is no longer in progress.',
-        },
-      });
-    }
-
-    // Une même question peut être révisée : on remplace sa réponse au lieu
-    // d'en empiler plusieurs (ex. retour arrière puis nouveau "Enregistrer").
-    const answers = attempt.answers ?? [];
-    const previous = answers.find(
-      (a) => String(a.questionId) === req.body.questionId,
-    );
-    const answer = {
+    const attempt = await saveAnswerToAttempt({
+      attemptId: String(req.params.attemptId),
+      studentId: req.user!._id,
       questionId: req.body.questionId,
       selectedOptionIds: req.body.selectedOptionIds,
       text: req.body.text,
       clientSeq: req.body.clientSeq,
-      savedAt: new Date(),
-    };
-    if (previous) {
-      Object.assign(previous, answer);
-    } else {
-      answers.push(answer);
-    }
-    
-    await attempt.save();
-    
-    res.json({
-      data: {
-        id: attempt._id,
-        status: attempt.status,
-        exitCount: attempt.exitCount,
-      },
     });
-  } catch (error: any) {
-    res.status(500).json({
-      error: {
-        code: 'INTERNAL_SERVER_ERROR',
-        message: error.message,
-      },
-    });
-  }
-});
-
-// --- Soumission d'une tentative (le statut passe à 'submitted') ---
-router.post('/attempts/:attemptId/submit', authenticate, async (req: AuthRequest, res: Response) => {
-  try {
-    const attempt = await Attempt.findById(req.params.attemptId);
-
-    if (!attempt) {
-      return res.status(404).json({
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Attempt not found.',
-        },
-      });
-    }
-
-    // Le JWT porte un _id en chaîne, le modèle un ObjectId : comparaison en chaîne.
-    if (String(attempt.studentId) !== req.user?._id) {
-      return res.status(403).json({
-        error: {
-          code: 'FORBIDDEN',
-          message: 'You are not allowed to submit this attempt.',
-        },
-      });
-    }
-
-    attempt.status = 'submitted';
-    await attempt.save();
 
     res.json({
       data: {
@@ -243,57 +125,61 @@ router.post('/attempts/:attemptId/submit', authenticate, async (req: AuthRequest
         exitCount: attempt.exitCount,
       },
     });
-  } catch (error: any) {
-    res.status(500).json({
-      error: {
-        code: 'INTERNAL_SERVER_ERROR',
-        message: error.message,
-      },
-    });
+  } catch (error) {
+    next(error);
   }
 });
 
-// --- Détail d'une tentative (propriétaire uniquement) ---
-router.get('/attempts/:attemptId', authenticate, async (req: AuthRequest, res: Response) => {
+// --- Soumission d'une tentative (le statut passe à 'submitted' / auto-grading QCM) ---
+router.post('/attempts/:attemptId/submit', authenticate, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const attempt = await Attempt.findById(req.params.attemptId);
+    const attempt = await submitAttempt({
+      attemptId: String(req.params.attemptId),
+      studentId: req.user!._id,
+    });
 
-    if (!attempt) {
-      return res.status(404).json({
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Attempt not found.',
-        },
-      });
-    }
+    res.json({
+      data: {
+        id: attempt._id,
+        status: attempt.status,
+        endReason: attempt.endReason,
+        endedAt: attempt.endedAt,
+        exitCount: attempt.exitCount,
+        score: attempt.score,
+        maxScore: attempt.maxScore,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
-    if (String(attempt.studentId) !== req.user?._id) {
-      return res.status(403).json({
-        error: {
-          code: 'FORBIDDEN',
-          message: 'You are not allowed to access this attempt.',
-        },
-      });
-    }
+// --- Détail d'une tentative (Self ou Own enseignant propriétaire du cours) ---
+router.get('/attempts/:attemptId', authenticate, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const attempt = await getAttempt({
+      attemptId: String(req.params.attemptId),
+      userId: req.user!._id,
+      role: req.user!.role,
+    });
 
     res.json({ data: attempt });
-  } catch (error: any) {
-    res.status(500).json({
-      error: {
-        code: 'INTERNAL_SERVER_ERROR',
-        message: error.message,
-      },
-    });
+  } catch (error) {
+    next(error);
   }
 });
 
 // --- Global error handler for router ---
-router.use((err: any, req: AuthRequest, res: Response, _next: NextFunction) => {
-  console.error('Router error:', err.message);
-  res.status(500).json({
+router.use((err: Error, req: AuthRequest, res: Response, _next: NextFunction) => {
+  const status = err instanceof AppError ? err.status : 500;
+  const code = err instanceof AppError ? err.code : 'INTERNAL_SERVER_ERROR';
+  const message = err instanceof AppError ? err.message : err.message || 'Unexpected error';
+  res.status(status).json({
     error: {
-      code: 'INTERNAL_SERVER_ERROR',
-      message: err.message || 'Unexpected error',
+      code,
+      message,
+      details: err instanceof AppError ? err.details : [],
+      requestId: randomUUID(),
     },
   });
 });

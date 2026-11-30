@@ -5,6 +5,8 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Attempt } from '../src/modules/attempts/attempt.model.js';
 import { Course } from '../src/modules/courses/courses.model.js';
+import { Enrollment } from '../src/modules/enrollments/enrollment.model.js';
+import { Quiz } from '../src/modules/quizzes/quiz.model.js';
 import { Question } from '../src/modules/questions/question.model.js';
 import apiRoutes from '../src/routes/api.routes.js';
 
@@ -107,6 +109,24 @@ describe('Courses, Enrollments, Quizzes & Attempts routes', () => {
     const questionId = new Types.ObjectId();
     const optionId = new Types.ObjectId();
 
+    const publishedQuiz = {
+      _id: quizId,
+      courseId,
+      status: 'published',
+      opensAt: new Date(Date.now() - 60_000),
+      closesAt: new Date(Date.now() + 3_600_000),
+      durationSec: 600,
+      settings: {
+        maxAttempts: 2,
+        focus: { mode: 'warning', maxExits: 3, maxAbsenceSec: 10 },
+        release: 'immediate',
+        showAnswers: 'after_close',
+        leaderboard: false,
+        shuffleQuestions: false,
+        shuffleOptions: false,
+      },
+    };
+
     beforeEach(() => {
       // Le démarrage renvoie les questions de la tentative, sans isCorrect.
       vi.spyOn(Question, 'find').mockReturnValue({
@@ -130,6 +150,8 @@ describe('Courses, Enrollments, Quizzes & Attempts routes', () => {
       const unauth = await request(app).post('/api/v1/attempts').send({ quizId, courseId });
       expect(unauth.status).toBe(401);
 
+      vi.spyOn(Quiz, 'findById').mockResolvedValue(publishedQuiz as never);
+      vi.spyOn(Enrollment, 'findOne').mockResolvedValue({ status: 'active' } as never);
       vi.spyOn(Attempt, 'countDocuments').mockResolvedValue(0);
       const attemptSaveSpy = vi
         .spyOn(Attempt.prototype, 'save')
@@ -150,6 +172,13 @@ describe('Courses, Enrollments, Quizzes & Attempts routes', () => {
           options: [{ id: optionId.toString(), text: 'Domaine' }],
         },
       ]);
+      expect(typeof started.body.data.deadline).toBe('string');
+      expect(typeof started.body.data.serverTime).toBe('number');
+      expect(started.body.data.focus).toEqual({
+        mode: 'warning',
+        maxExits: 3,
+        maxAbsenceSec: 10,
+      });
       expect(attemptSaveSpy).toHaveBeenCalledTimes(1);
 
       vi.spyOn(Attempt, 'findById').mockResolvedValue(null as never);
@@ -197,7 +226,7 @@ describe('Courses, Enrollments, Quizzes & Attempts routes', () => {
       expect(fakeSave).toHaveBeenCalledTimes(1);
       expect(answers).toHaveLength(1);
       expect(String(answers[0]!.questionId)).toBe(questionId.toString());
-      expect(answers[0]!.selectedOptionIds).toEqual([optionId.toString()]);
+      expect(answers[0]!.selectedOptionIds).toEqual([optionId]);
 
       // Revenir sur la question et réenregistrer remplace la réponse.
       const savedAgain = await request(app)
@@ -207,6 +236,100 @@ describe('Courses, Enrollments, Quizzes & Attempts routes', () => {
       expect(savedAgain.status).toBe(200);
       expect(answers).toHaveLength(1);
       expect(answers[0]!.text).toBe('Réponse révisée');
+    });
+
+    it('POST /attempts refuse le démarrage hors fenêtre, sans tentatives restantes ou non inscrit', async () => {
+      const authHeader = { Authorization: `Bearer ${signToken(studentId, 'student')}` };
+
+      vi.spyOn(Quiz, 'findById').mockResolvedValue({ ...publishedQuiz, status: 'closed' } as never);
+      vi.spyOn(Enrollment, 'findOne').mockResolvedValue({ status: 'active' } as never);
+      vi.spyOn(Attempt, 'countDocuments').mockResolvedValue(0);
+      const closed = await request(app)
+        .post('/api/v1/attempts')
+        .set(authHeader)
+        .send({ quizId: quizId.toString(), courseId: courseId.toString() });
+      expect(closed.status).toBe(409);
+      expect(closed.body.error.code).toBe('WINDOW_CLOSED');
+
+      vi.spyOn(Quiz, 'findById').mockResolvedValue({
+        ...publishedQuiz,
+        opensAt: new Date(Date.now() + 60_000),
+      } as never);
+      const notOpen = await request(app)
+        .post('/api/v1/attempts')
+        .set(authHeader)
+        .send({ quizId: quizId.toString(), courseId: courseId.toString() });
+      expect(notOpen.status).toBe(409);
+      expect(notOpen.body.error.code).toBe('WINDOW_NOT_OPEN');
+
+      vi.spyOn(Quiz, 'findById').mockResolvedValue(publishedQuiz as never);
+      vi.spyOn(Attempt, 'countDocuments').mockResolvedValue(2);
+      const noAttemptsLeft = await request(app)
+        .post('/api/v1/attempts')
+        .set(authHeader)
+        .send({ quizId: quizId.toString(), courseId: courseId.toString() });
+      expect(noAttemptsLeft.status).toBe(409);
+      expect(noAttemptsLeft.body.error.code).toBe('NO_ATTEMPT_LEFT');
+
+      vi.spyOn(Attempt, 'countDocuments').mockResolvedValue(0);
+      vi.spyOn(Enrollment, 'findOne').mockResolvedValue(null);
+      const notEnrolled = await request(app)
+        .post('/api/v1/attempts')
+        .set(authHeader)
+        .send({ quizId: quizId.toString(), courseId: courseId.toString() });
+      expect(notEnrolled.status).toBe(403);
+      expect(notEnrolled.body.error.code).toBe('FORBIDDEN');
+    });
+
+    it('POST /attempts/:id/answers rejette et journalise une sauvegarde apres le deadline', async () => {
+      const fakeSave = vi.fn().mockResolvedValue(undefined);
+      const rejectedSaves: unknown[] = [];
+      vi.spyOn(Attempt, 'findById').mockResolvedValue({
+        _id: attemptId,
+        studentId,
+        status: 'in_progress',
+        exitCount: 0,
+        deadline: new Date(Date.now() - 60_000),
+        answers: [],
+        rejectedSaves,
+        save: fakeSave,
+      } as never);
+
+      const res = await request(app)
+        .post(`/api/v1/attempts/${attemptId}/answers`)
+        .set('Authorization', `Bearer ${signToken(studentId, 'student')}`)
+        .send({ questionId: questionId.toString(), text: 'Trop tard', clientSeq: 7 });
+
+      expect(res.status).toBe(409);
+      expect(res.body.error.code).toBe('ATTEMPT_EXPIRED');
+      expect(fakeSave).toHaveBeenCalledTimes(1);
+      expect(rejectedSaves).toHaveLength(1);
+      expect(rejectedSaves[0]).toEqual({ clientSeq: 7, rejectedAt: expect.any(Date) });
+    });
+
+    it('GET /attempts/:id autorise l access de l enseignant proprietaire du cours', async () => {
+      vi.spyOn(Attempt, 'findById').mockResolvedValue({
+        _id: attemptId,
+        studentId,
+        status: 'submitted',
+        exitCount: 1,
+        answers: [],
+        save: vi.fn(),
+      } as never);
+      vi.spyOn(Quiz, 'findById').mockResolvedValue({ ...publishedQuiz } as never);
+      vi.spyOn(Course, 'findById').mockResolvedValue({ _id: courseId, teacherId } as never);
+
+      const teacherRes = await request(app)
+        .get(`/api/v1/attempts/${attemptId}`)
+        .set('Authorization', `Bearer ${signToken(teacherId, 'teacher')}`);
+      expect(teacherRes.status).toBe(200);
+
+      vi.spyOn(Course, 'findById').mockResolvedValue({ _id: courseId, teacherId: new Types.ObjectId() } as never);
+      const otherTeacherRes = await request(app)
+        .get(`/api/v1/attempts/${attemptId}`)
+        .set('Authorization', `Bearer ${signToken(teacherId, 'teacher')}`);
+      expect(otherTeacherRes.status).toBe(404);
+      expect(otherTeacherRes.body.error.code).toBe('NOT_FOUND');
     });
 
     it('POST /attempts/:id/answers refuse une tentative terminée', async () => {
