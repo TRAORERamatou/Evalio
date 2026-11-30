@@ -12,7 +12,6 @@ NODE_ENV=development
 MONGODB_URI=mongodb://127.0.0.1:27017/evalio-demo
 ALLOW_SEED=true
 SEED_PASSWORD=DemoSeed2026!
-SEED_PLAINTEXT_PASSWORDS=true
 ```
 
 `SEED_PASSWORD` doit contenir au moins 10 caractères. **Tous les comptes de démo utilisent ce même mot de passe** ; l'exemple ci-dessus n'est qu'une valeur locale, pas un secret de production.
@@ -25,9 +24,10 @@ npm run seed
 
 Le script est idempotent : il supprime les comptes et cours de démo (et tout ce qui leur est rattaché : inscriptions, quiz, questions, tentatives, révisions de notes), puis les recrée avec des identifiants stables. On peut le relancer avant chaque démonstration pour réinitialiser les dates relatives.
 
+Chaque exécution hache `SEED_PASSWORD` en **Argon2id** (même service que `POST /auth/login`). Relancer le seed sur une base locale existante est donc la migration attendue : les anciens comptes de démo en clair sont supprimés puis recréés avec un vrai hash. Pour tout autre environnement, il n'existe pas encore de script de migration : recréer les comptes ou réinitialiser les mots de passe manuellement (la réinitialisation de mot de passe est hors périmètre de T11).
+
 ## Limites
 
-- **Mots de passe en clair** : l'API compare encore `password === passwordHash`. Le garde-fou `SEED_PLAINTEXT_PASSWORDS=true` impose une base locale. À remplacer par Argon2id dès que l'API le supportera.
 - Pas de modèle `School`, `ClassGroup`, session en direct ni relevé de notes : ces données ne peuvent pas être semées. Un quiz avec classement est présent, mais aucun flux temps réel.
 - Pas de modèle `Appeal` : les réclamations et les délais associés ne sont pas semés.
 - Le endpoint `GET /attempts/{id}/result` prévu au contrat n'est pas encore implémenté ; les résultats sont visibles dans la tentative (`score`, `maxScore`, statut `graded`).

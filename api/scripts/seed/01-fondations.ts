@@ -22,8 +22,18 @@ export const COURSES = [
   { key: 'algo', title: 'Algorithmique', code: 'AL101', joinCode: 'ALG7M3PX', age: 80 },
 ];
 
-export async function seedFondations(passwordHash: string) {
-  await User.insertMany(USERS.map(({ key, ...user }) => ({ _id: userId(key), ...user, isActive: true, passwordHash })));
+export async function seedFondations(password: string, hash: (value: string) => Promise<string>) {
+  // Hash once per account so each demo user gets its own salt even though
+  // they intentionally share the same SEED_PASSWORD.
+  const users = await Promise.all(
+    USERS.map(async ({ key, ...user }) => ({
+      _id: userId(key),
+      ...user,
+      isActive: true,
+      passwordHash: await hash(password),
+    })),
+  );
+  await User.insertMany(users);
 
   await Course.insertMany(COURSES.map(({ key, age, ...course }) => ({
     _id: courseId(key), ...course, teacherId: userId('salif'), isArchived: false,
