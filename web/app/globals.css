@@ -202,11 +202,55 @@ summary:focus-visible,
 
 /* Hero */
 .landing .hero {
+  position: relative;
   text-align: center;
   padding-top: clamp(56px, 8vw, 104px);
   background:
     radial-gradient(ellipse at 50% 0%, var(--color-primary-container), var(--color-background) 62%);
+  background-position: 50% 0%;
+  animation: hero-halo 18s ease-in-out infinite alternate;
 }
+
+/* Halo délicat : le dégradé respire lentement, sans mouvement de layout. */
+@keyframes hero-halo {
+  from { background-position: 50% 0%; }
+  to { background-position: 50% 18%; }
+}
+
+/* Apparition au montage (eyebrow, titre, CTA, visuel) ; désactivée avec
+   prefers-reduced-motion. Les remplissages `backwards` évitent de bloquer les
+   transitions au survol des boutons après l'animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing .hero__eyebrow,
+  .landing .hero__title,
+  .landing .hero__lead,
+  .landing .hero__actions,
+  .landing .hero__note,
+  .landing .hero__showcase,
+  .landing .hero__floating {
+    animation: hero-appear 700ms ease backwards;
+  }
+  .landing .hero__eyebrow { animation-delay: 100ms; }
+  .landing .hero__title { animation-delay: 220ms; }
+  .landing .hero__lead { animation-delay: 340ms; }
+  .landing .hero__actions { animation-delay: 460ms; }
+  .landing .hero__note { animation-delay: 580ms; }
+  .landing .hero__showcase { animation-delay: 540ms; }
+  .landing .hero__floating { animation-delay: 700ms; }
+
+  .landing .hero__phone--center { animation: hero-fade-in 700ms ease backwards; animation-delay: 750ms; }
+  .landing .hero__phone--left { animation: hero-fade-in 700ms ease backwards; animation-delay: 850ms; }
+  .landing .hero__phone--right { animation: hero-fade-in 700ms ease backwards; animation-delay: 950ms; }
+}
+
+@keyframes hero-appear {
+  from { opacity: 0; transform: translateY(20px); }
+}
+
+@keyframes hero-fade-in {
+  from { opacity: 0; }
+}
+
 .landing .hero__inner {
   max-width: 840px;
   margin-inline: auto;
@@ -332,6 +376,20 @@ summary:focus-visible,
   display: block;
   color: var(--color-text-muted);
   font-size: var(--font-size-caption);
+}
+
+/* Apparition au scroll : éléments `[data-reveal]` révélés par l'IntersectionObserver
+   (voir web/hooks/useReveal.ts). Neutralisée par prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 600ms ease, transform 600ms ease;
+  }
+  .landing [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Sections génériques */
@@ -478,19 +536,25 @@ summary:focus-visible,
 }
 .landing .role__link svg { width: 16px; height: 16px; }
 
-/* Aperçus */
-.landing .shots {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--spacing-24);
-  align-items: start;
+/* Aperçus : slider avec scroll natif + snap horizontal, boutons et points. */
+.landing .shots__viewport {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
 }
 .landing .shot {
+  flex: 0 0 auto;
+  width: 100%;
   margin: 0;
   padding: var(--spacing-12);
   background: var(--color-surface);
   border: 1px solid var(--color-outline);
   border-radius: var(--radius-card);
+  scroll-snap-align: center;
+}
+.landing .shot.is-active .shot__frame {
+  box-shadow: 0 20px 40px -24px var(--color-text);
 }
 .landing .shot__frame {
   position: relative;
@@ -514,6 +578,42 @@ summary:focus-visible,
   font-size: var(--font-size-caption);
   line-height: 1.5;
 }
+
+.landing .shots__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-16);
+  margin-top: var(--spacing-24);
+}
+.landing .shots__nav-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--color-outline);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.landing .shots__nav-button svg { width: 20px; height: 20px; }
+.landing .shots__dots {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+}
+.landing .shots__dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-outline);
+  cursor: pointer;
+}
+.landing .shots__dot.is-active { background: var(--color-primary); }
 
 /* Téléchargement */
 .landing .download {
@@ -641,6 +741,7 @@ summary:focus-visible,
 @media (min-width: 1080px) {
   .landing .grid--features { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .landing .roles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .landing .shot { width: min(360px, 60vw); }
 }
 @media (max-width: 900px) {
   .landing .site-nav { display: none; }
@@ -650,13 +751,6 @@ summary:focus-visible,
   .landing .hero__showcase { min-height: 0; padding-bottom: 0; }
   .landing .hero__phone--center { width: min(280px, 76vw); }
   .landing .steps { grid-template-columns: 1fr; }
-  .landing .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .landing .shots .shot:last-child {
-    grid-column: 1 / -1;
-    width: 100%;
-    max-width: calc(50% - var(--spacing-12));
-    margin-inline: auto;
-  }
   .landing .download__inner { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
@@ -666,9 +760,7 @@ summary:focus-visible,
   .landing .hero__actions { flex-direction: column; align-items: stretch; max-width: 360px; margin-inline: auto; }
   .landing .grid,
   .landing .grid--features,
-  .landing .roles,
-  .landing .shots { grid-template-columns: 1fr; }
-  .landing .shots .shot:last-child { max-width: none; }
+  .landing .roles { grid-template-columns: 1fr; }
   .landing .section__head { margin-bottom: 32px; }
   .landing .footer__inner { flex-direction: column; align-items: flex-start; }
 }
@@ -684,6 +776,8 @@ summary:focus-visible,
   html { scroll-behavior: auto; }
   .landing .btn { transition: none; }
   .landing .btn:hover { transform: none; }
+  .landing .hero { animation: none; }
+  .landing .shots__viewport { scroll-behavior: auto; scroll-snap-type: none; }
 }
 
 /* --- Dark mode (dérivé de la palette lime ; pas de frame Figma dark livrée) --- */
