@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AuthGuard } from "./_components/AuthGuard";
 import "./teachers.css";
+import "./teachers-extras.css";
 
 export const metadata: Metadata = {
   title: "Espace enseignant — Evalio",

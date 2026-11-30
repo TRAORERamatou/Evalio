@@ -55,6 +55,23 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
           </Link>
           <nav className="teacher-nav" aria-label="Navigation enseignant">
             <Link href="/teachers">Cours</Link>
+            <Link href="/teachers/appeals">Réclamations</Link>
+            <Link href="/teachers/gradebook">Barème</Link>
+            <Link href="/teachers/grade-sheets/draft">Relevés</Link>
+            <Link href="/teachers/live/lobby">Direct</Link>
+            <details className="teacher-nav-demo">
+              <summary>Outils</summary>
+              <div className="teacher-nav-demo__panel">
+                <Link href="/teachers/courses/new">Nouveau cours</Link>
+                <Link href="/teachers/courses/MD301/members">Membres du cours</Link>
+                <Link href="/teachers/quizzes/devoir-1/edit">Éditeur de quiz</Link>
+                <Link href="/teachers/quizzes/devoir-1/questions">Questions du quiz</Link>
+                <Link href="/teachers/quizzes/devoir-1/rules">Règles & concentration</Link>
+                <Link href="/teachers/quizzes/devoir-1/session">Suivi de session</Link>
+                <Link href="/teachers/quizzes/devoir-1/monitor">Surveillance</Link>
+                <Link href="/teachers/quizzes/devoir-1/grants">Accorder une tentative</Link>
+              </div>
+            </details>
             <Link href="/login">Changer de compte</Link>
             <button
               type="button"
