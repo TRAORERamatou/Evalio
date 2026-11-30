@@ -25,7 +25,7 @@ const UserSchema = new Schema<IUser>(
       lowercase: true,
       trim: true,
     },
-    passwordHash: { type: String, required: true },
+    passwordHash: { type: String, required: true, select: false },
     role: {
       type: String,
       enum: ['student', 'teacher', 'admin', 'super_admin'],

@@ -3,62 +3,6 @@ import { z } from 'zod';
 import { Request, Response, NextFunction } from 'express';
 
 // ---------------------------------------------------------------------------
-// Auth validation schemas (from T06)
-// ---------------------------------------------------------------------------
-
-export const validateRegister = (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const result = z
-      .object({
-        firstName: z.string().min(1).max(100),
-        lastName: z.string().min(1).max(100),
-        email: z.string().email().toLowerCase(),
-        password: z.string().min(8).max(128),
-      })
-      .parse({
-        firstName: req.body.firstName,
-        lastName: req.body.lastName,
-        email: req.body.email,
-        password: req.body.password,
-      });
-    req.body = result;
-    next();
-  } catch (err: any) {
-    res.status(400).json({
-      error: {
-        code: 'VALIDATION_ERROR',
-        message: err.issues[0]?.message || 'Invalid input',
-        details: err.issues.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
-      },
-    });
-  }
-};
-
-export const validateLogin = (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const result = z
-      .object({
-        email: z.string().email().toLowerCase(),
-        password: z.string().min(1),
-      })
-      .parse({
-        email: req.body.email,
-        password: req.body.password,
-      });
-    req.body = result;
-    next();
-  } catch (err: any) {
-    res.status(400).json({
-      error: {
-        code: 'VALIDATION_ERROR',
-        message: err.issues[0]?.message || 'Invalid input',
-        details: err.issues.map((e: unknown) => ({ field: (e as { path?: unknown }).path, message: (e as { message?: string }).message ?? '' })),
-      },
-    });
-  }
-};
-
-// ---------------------------------------------------------------------------
 // Course validation schemas (from T06)
 // ---------------------------------------------------------------------------
 

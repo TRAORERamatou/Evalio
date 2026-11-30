@@ -49,7 +49,6 @@ NODE_ENV=development
 MONGODB_URI=<local MongoDB URI>
 ALLOW_SEED=true
 SEED_PASSWORD=DemoSeed2026!
-SEED_PLAINTEXT_PASSWORDS=true
 ```
 
 Run the seed from `api/`:
@@ -58,7 +57,7 @@ Run the seed from `api/`:
 npm run seed
 ```
 
-`SEED_PASSWORD` must be at least 10 characters; **every demo account uses that same password** (`DemoSeed2026!` above is only a local example, not a real secret). The seed is idempotent and recreates 8 accounts, 3 courses, 5 quizzes, 19 questions, 8 attempts and grading revisions. `SEED_PLAINTEXT_PASSWORDS` is a temporary safeguard for a local database only: the API still stores and compares passwords in plaintext; Argon2id support remains to be implemented. Do not use this seed mode with production data. Details and verification commands: [api/scripts/seed/README.md](api/scripts/seed/README.md).
+`SEED_PASSWORD` must be at least 10 characters; **every demo account uses that same password** (`DemoSeed2026!` above is only a local example, not a real secret). The seed is idempotent and recreates 8 accounts, 3 courses, 5 quizzes, 19 questions, 8 attempts and grading revisions. Passwords are hashed with Argon2id on every run. Re-running the seed is the migration path for an existing local demo database; other environments must recreate accounts or reset passwords manually until a dedicated migration task exists. Details and verification commands: [api/scripts/seed/README.md](api/scripts/seed/README.md).
 
 ### Test accounts
 | Role | Email | Scenario |
