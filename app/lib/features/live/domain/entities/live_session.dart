@@ -1,10 +1,30 @@
 import 'package:equatable/equatable.dart';
 
-/// Données de démonstration des écrans live (ST-17 à ST-20).
+/// Métadonnées d'une session live rejointe via REST (`POST /live-sessions/join`).
+class LiveSessionInfo extends Equatable {
+  const LiveSessionInfo({
+    required this.id,
+    required this.quizId,
+    required this.status,
+    this.pin = '',
+    this.participantCount = 0,
+  });
+
+  final String id;
+  final String quizId;
+
+  /// Statut serveur : `waiting`, `running` ou `ended`.
+  final String status;
+  final String pin;
+  final int participantCount;
+
+  @override
+  List<Object?> get props => [id, quizId, status, pin, participantCount];
+}
+
+/// Données des écrans live (ST-17 à ST-20).
 ///
-/// Le gateway WebSocket `/live` n'existe pas encore (PR #28, voir
-/// `docs/16-inventaire-ecarts.md`). Ces entités sont donc injectables dans
-/// les écrans : aucun appel réseau n'est inventé côté client.
+/// Injectables dans les écrans en mode démo ou alimentées par [LiveBloc].
 
 /// Une question en direct, avec ses quatre propositions (ST-18).
 class LiveQuestion extends Equatable {
@@ -12,22 +32,30 @@ class LiveQuestion extends Equatable {
     required this.id,
     required this.statement,
     required this.options,
+    this.optionIds = const <String>[],
     this.secondsRemaining = 12,
     this.answeredCount = 31,
     this.totalPlayers = 42,
   });
 
-  /// Libellé court de la question (ex. « Q3 »).
+  /// Libellé court ou identifiant de la question (ex. « Q3 »).
   final String id;
   final String statement;
 
   /// Quatre propositions dans l'ordre A, B, C, D.
   final List<String> options;
 
+  /// Identifiants serveur des propositions (même ordre que [options]).
+  final List<String> optionIds;
+
   /// Temps restant affiché par le minuteur (en secondes).
   final int secondsRemaining;
   final int answeredCount;
   final int totalPlayers;
+
+  /// Retourne l'identifiant serveur de la proposition à [index], ou l'index en texte.
+  String optionIdAt(int index) =>
+      index >= 0 && index < optionIds.length ? optionIds[index] : '$index';
 
   /// Lettre associée à une proposition (0 → A, 1 → B, …).
   String letterAt(int index) => String.fromCharCode(65 + index);
@@ -52,6 +80,7 @@ class LiveQuestion extends Equatable {
         id,
         statement,
         options,
+        optionIds,
         secondsRemaining,
         answeredCount,
         totalPlayers,

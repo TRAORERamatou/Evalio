@@ -15,6 +15,11 @@ import '../../features/attempts/domain/repositories/attempt_repository.dart';
 import '../../features/quizzes/data/datasources/quiz_remote_data_source.dart';
 import '../../features/quizzes/data/repositories/quiz_repository_impl.dart';
 import '../../features/quizzes/domain/repositories/quiz_repository.dart';
+import '../../features/live/data/datasources/live_remote_data_source.dart';
+import '../../features/live/data/datasources/live_socket_data_source.dart';
+import '../../features/live/data/repositories/live_repository_impl.dart';
+import '../../features/live/domain/repositories/live_repository.dart';
+import '../../features/live/presentation/bloc/live_bloc.dart';
 import '../../features/focus/data/android_focus_monitor.dart';
 import '../../features/focus/domain/focus_monitor.dart';
 import '../network/dio_client.dart';
@@ -90,5 +95,21 @@ void setupLocator() {
   );
   getIt.registerLazySingleton<AttemptRepository>(
     () => AttemptRepositoryImpl(remote: getIt<AttemptRemoteDataSource>()),
+  );
+
+  // Feature : live (T42)
+  getIt.registerLazySingleton<LiveRemoteDataSource>(
+    () => LiveRemoteDataSource(),
+  );
+  getIt.registerFactory<LiveSocketDataSource>(() => LiveSocketDataSource());
+  getIt.registerLazySingleton<LiveRepository>(
+    () => LiveRepositoryImpl(remote: getIt<LiveRemoteDataSource>()),
+  );
+  getIt.registerFactory<LiveBloc>(
+    () => LiveBloc(
+      repository: getIt<LiveRepository>(),
+      socket: getIt<LiveSocketDataSource>(),
+      storage: getIt<SecureStorage>(),
+    ),
   );
 }
