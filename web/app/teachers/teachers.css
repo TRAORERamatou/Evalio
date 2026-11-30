@@ -29,8 +29,10 @@
   text-decoration: none;
 }
 
+/* Le lime est réservé aux fonds : utilisé comme texte sur fond clair, il serait
+   presque invisible. Le token de lien garde un contraste suffisant. */
 .teacher-brand__accent {
-  color: var(--color-primary);
+  color: var(--color-link);
 }
 
 .teacher-nav {

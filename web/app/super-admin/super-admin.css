@@ -146,7 +146,9 @@
 .sa-brand__role {
   display: inline-block;
   margin-top: var(--spacing-8);
+  /* Fond sombre permanent : l'icône/libellé lime doit rester lisible. */
   background: var(--color-dark-surface);
+  border: 1px solid var(--color-outline);
   color: var(--color-primary);
   border-radius: var(--radius-button);
   padding: var(--spacing-4) var(--spacing-12);
@@ -213,7 +215,7 @@
 .sa-badge--error { background: var(--color-error-container); color: var(--color-error); }
 .sa-badge--warning { background: var(--color-warning-container); color: var(--color-warning); }
 .sa-badge--info { background: var(--color-info-container); color: var(--color-info); }
-.sa-badge--dark { background: var(--color-dark-surface); color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.05em; }
+.sa-badge--dark { background: var(--color-dark-surface); border: 1px solid var(--color-outline); color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.05em; }
 
 .sa-avatar {
   position: relative;
@@ -328,8 +330,8 @@
 .sa-button--small { padding: var(--spacing-8) var(--spacing-12); font-size: 11px; }
 .sa-button--primary { background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 8px 20px color-mix(in srgb, var(--color-primary) 30%, transparent); }
 .sa-button--muted { background: var(--color-field); color: var(--color-text-secondary); }
-.sa-button--dark { background: var(--color-dark-surface); color: var(--color-dark-on-surface); }
-.sa-button--danger { background: var(--color-error); color: var(--color-surface); }
+.sa-button--dark { background: var(--color-contrast-surface); color: var(--color-on-contrast-surface); }
+.sa-button--danger { background: var(--color-error); color: var(--color-on-error); }
 .sa-button--danger-soft { background: var(--color-error-container); color: var(--color-error); }
 
 .sa-icon-button {
@@ -360,11 +362,22 @@
   color: var(--color-text-muted);
 }
 .sa-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--color-text); font: inherit; }
+/* La règle globale :focus-visible est moins spécifique que .sa-search input. */
+.sa-search input:focus-visible { outline: 2px solid var(--color-link); outline-offset: 3px; }
+.sa-search:focus-within { border-color: var(--color-link); }
 .sa-search input::placeholder { color: var(--color-text-muted); }
 
 .sa-chips { display: flex; gap: var(--spacing-8); flex-wrap: wrap; }
-.sa-chips--scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--spacing-4); scrollbar-width: none; }
-.sa-chips--scroll::-webkit-scrollbar { display: none; }
+/* Le défilement horizontal des filtres garde une barre visible : elle signale
+   les options hors écran et reste utilisable au clavier. */
+.sa-chips--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: var(--spacing-4);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-outline) transparent;
+}
 .sa-chip {
   display: inline-flex;
   align-items: center;
@@ -380,7 +393,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-.sa-chip--active { background: var(--color-dark-surface); color: var(--color-dark-on-surface); border-color: var(--color-dark-surface); }
+.sa-chip--active { background: var(--color-contrast-surface); color: var(--color-on-contrast-surface); border-color: var(--color-contrast-surface); }
 .sa-chip__dot { width: 7px; height: 7px; border-radius: var(--radius-button); display: inline-block; }
 .sa-chip__dot--success { background: var(--color-success); }
 .sa-chip__dot--error { background: var(--color-error); }
@@ -509,16 +522,16 @@
 .sa-hero {
   position: relative;
   overflow: hidden;
-  background: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
-  border-color: var(--color-dark-surface);
+  background: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
+  border-color: var(--color-contrast-surface);
   padding: var(--spacing-24);
   background-image: radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--color-primary) 20%, transparent), transparent 46%);
 }
 .sa-hero__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-8); flex-wrap: wrap; }
 .sa-hero .sa-eyebrow { color: var(--color-primary); }
 .sa-hero__title { margin: var(--spacing-16) 0 var(--spacing-4); font-size: var(--font-size-title); line-height: var(--line-height-title); letter-spacing: var(--letter-spacing-title); }
-.sa-hero__subtitle { margin: 0; color: color-mix(in srgb, var(--color-dark-on-surface) 78%, transparent); font-size: var(--font-size-caption); }
+.sa-hero__subtitle { margin: 0; color: color-mix(in srgb, var(--color-on-contrast-surface) 78%, transparent); font-size: var(--font-size-caption); }
 .sa-hero__mark {
   position: absolute;
   right: -14px;
@@ -532,12 +545,12 @@
   background: color-mix(in srgb, var(--color-primary) 12%, transparent);
   transform: rotate(-12deg);
 }
-.sa-hero__footer { margin: var(--spacing-24) 0 0; font-size: var(--font-size-caption); color: color-mix(in srgb, var(--color-dark-on-surface) 78%, transparent); }
+.sa-hero__footer { margin: var(--spacing-24) 0 0; font-size: var(--font-size-caption); color: color-mix(in srgb, var(--color-on-contrast-surface) 78%, transparent); }
 .sa-audit-protocol {
   margin-top: var(--spacing-16);
   padding: var(--spacing-12) var(--spacing-16);
   border-radius: var(--radius-field);
-  background: color-mix(in srgb, var(--color-dark-on-surface) 10%, transparent);
+  background: color-mix(in srgb, var(--color-on-contrast-surface) 10%, transparent);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-4);
@@ -663,8 +676,8 @@
   gap: var(--spacing-12);
   padding: var(--spacing-16);
   border-radius: var(--radius-card);
-  background: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
+  background: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
 }
 .sa-total-banner__icon { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--color-primary) 22%, transparent); color: var(--color-primary); }
 .sa-total-banner > div:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: var(--spacing-4); }
@@ -687,13 +700,13 @@
 .sa-security-row { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-12); background: var(--color-background-alt); border-radius: var(--radius-field); margin-bottom: var(--spacing-8); }
 .sa-security-row:last-child { margin-bottom: 0; }
 .sa-security-row__icon { width: 40px; height: 40px; flex: none; border-radius: var(--radius-button); background: var(--color-field); color: var(--color-text-secondary); display: grid; place-items: center; }
-.sa-security-row__icon--dark { background: var(--color-dark-surface); color: var(--color-dark-on-surface); }
+.sa-security-row__icon--dark { background: var(--color-contrast-surface); color: var(--color-on-contrast-surface); }
 .sa-security-row > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-4); }
 .sa-security-row strong { color: var(--color-text); }
 .sa-security-row span { color: var(--color-text-muted); font-size: var(--font-size-caption); overflow-wrap: anywhere; }
 .sa-security-row > svg { color: var(--color-success); flex: none; }
 .sa-warning-card { display: flex; align-items: flex-start; gap: var(--spacing-12); }
-.sa-warning-card__icon { width: 42px; height: 42px; flex: none; border-radius: var(--radius-button); background: var(--color-dark-surface); color: var(--color-primary); display: grid; place-items: center; }
+.sa-warning-card__icon { width: 42px; height: 42px; flex: none; border-radius: var(--radius-button); background: var(--color-dark-surface); border: 1px solid var(--color-outline); color: var(--color-primary); display: grid; place-items: center; }
 .sa-warning-card strong { color: var(--color-text); font-size: 15px; }
 .sa-warning-card p { margin: var(--spacing-4) 0 0; color: var(--color-text-muted); font-size: var(--font-size-caption); }
 
@@ -762,11 +775,21 @@
   .sa-dialog-backdrop { padding: var(--spacing-24); }
 }
 
+@media (max-width: 600px) {
+  .sa-segmented { flex-wrap: wrap; }
+  .sa-segmented__item { white-space: normal; }
+}
+
 @media (prefers-color-scheme: dark) {
   .sa-brand__logo, .sa-gate__logo, .sa-verified-mark { filter: invert(1); }
   .sa-school-hero { background: var(--color-primary-container); border-color: var(--color-primary-container); }
   .sa-stat-tile__icon--soft { color: var(--color-primary); }
   .sa-health-card__compliance, .sa-info-card__icon, .sa-fact-icon, .sa-config-row__icon--success, .sa-role-card__icon, .sa-role-card, .sa-security-row > svg { color: var(--color-primary); }
+  /* Le sceau reprend le vert clair du conteneur : le vert moyen disparaîtrait. */
+  .sa-audit-seal { color: var(--color-primary); }
+  /* Les panneaux d'accent deviennent clairs : les accents lime changent de support. */
+  .sa-hero .sa-eyebrow, .sa-total-banner .sa-eyebrow { color: var(--color-on-contrast-surface); }
+  .sa-hero__mark, .sa-total-banner__icon { background: var(--color-dark-surface); border: 1px solid var(--color-outline); color: var(--color-primary); }
 }
 
 @media (prefers-reduced-motion: reduce) {

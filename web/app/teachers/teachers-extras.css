@@ -25,7 +25,7 @@
   z-index: 20;
   display: grid;
   gap: var(--spacing-8);
-  min-width: 230px;
+  min-width: min(230px, calc(100vw - 2 * var(--spacing-16)));
   padding: var(--spacing-12);
   border: 1px solid var(--color-outline);
   border-radius: var(--radius-field);
@@ -59,7 +59,9 @@
   border-left: 4px solid var(--color-info);
   border-radius: var(--radius-field);
   background: var(--color-info-container);
-  color: var(--color-text-secondary);
+  /* Le conteneur d'info reste clair dans les deux modes : le texte suit donc
+     le token d'info, pas le texte principal (blanc en mode sombre). */
+  color: var(--color-info);
   padding: var(--spacing-12) var(--spacing-16);
   margin-bottom: var(--spacing-16);
   font-size: var(--font-size-caption);
@@ -87,8 +89,8 @@
 }
 
 .te-session-tag {
-  background: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
+  background: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
 }
 
 .te-live-badge__dot,
@@ -148,8 +150,8 @@
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-16);
-  background: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
+  background: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
   border-radius: var(--radius-card);
   padding: var(--spacing-16);
   margin-bottom: var(--spacing-16);
@@ -194,7 +196,7 @@
 
 .te-banner--dark .te-banner__hint,
 .te-banner--dark .te-banner__note {
-  color: var(--color-dark-on-surface);
+  color: var(--color-on-contrast-surface);
   opacity: 0.8;
 }
 
@@ -290,7 +292,7 @@
   flex: none;
   border-radius: 50%;
   background: var(--color-success-container);
-  color: var(--color-on-primary-container);
+  color: var(--color-success);
   font-weight: 700;
   font-size: var(--font-size-caption);
 }
@@ -301,8 +303,8 @@
 }
 
 .te-avatar--dark {
-  background: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
+  background: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
 }
 
 .te-avatar--wide {
@@ -420,9 +422,9 @@
 }
 
 .te-button--dark {
-  background: var(--color-dark-surface);
-  border-color: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
+  background: var(--color-contrast-surface);
+  border-color: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
 }
 
 .te-chip-row {
@@ -536,8 +538,8 @@
 
 .te-review-panel {
   border-radius: var(--radius-card);
-  background: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
+  background: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
   padding: var(--spacing-16);
   margin: var(--spacing-16) 0;
 }
@@ -557,7 +559,7 @@
 .te-review-panel__head span:last-child {
   text-transform: none;
   letter-spacing: 0;
-  color: var(--color-dark-on-surface);
+  color: var(--color-on-contrast-surface);
   opacity: 0.8;
 }
 
@@ -569,7 +571,8 @@
 
 .te-review-score {
   border-radius: var(--radius-field);
-  background: var(--color-dark-background);
+  /* Panneau légèrement enfoncé dans la surface d'accent, lisible dans les deux modes. */
+  background: color-mix(in srgb, var(--color-contrast-surface) 82%, var(--color-dark-background));
   padding: var(--spacing-12);
 }
 
@@ -598,7 +601,7 @@
   gap: var(--spacing-8);
   margin-top: var(--spacing-12);
   border-radius: var(--radius-field);
-  background: var(--color-dark-background);
+  background: color-mix(in srgb, var(--color-contrast-surface) 82%, var(--color-dark-background));
   padding: var(--spacing-8);
   text-align: center;
 }
@@ -626,7 +629,7 @@
 
 .te-adjust strong {
   display: block;
-  color: var(--color-dark-on-surface);
+  color: var(--color-on-contrast-surface);
 }
 
 /* --- TE-25 : composantes -------------------------------------------------- */
@@ -1066,8 +1069,8 @@
 
 .te-live-panel {
   border-radius: var(--radius-card);
-  background: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
+  background: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
   padding: var(--spacing-16);
   margin-bottom: var(--spacing-16);
 }
@@ -1107,7 +1110,7 @@
   font-size: var(--font-size-body-lg);
   font-weight: 400;
   letter-spacing: 0;
-  color: var(--color-dark-on-surface);
+  color: var(--color-on-contrast-surface);
   opacity: 0.8;
 }
 
@@ -1270,8 +1273,8 @@
 
 .te-timer-card {
   border-radius: var(--radius-card);
-  background: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
+  background: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
   padding: var(--spacing-12);
 }
 
@@ -1439,8 +1442,8 @@
 
 .te-live-status--dark {
   border-radius: var(--radius-field);
-  background: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
+  background: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
   padding: var(--spacing-12);
 }
 
@@ -1489,8 +1492,8 @@
 
 .te-success-stat {
   border-radius: var(--radius-card);
-  background: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
+  background: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
   padding: var(--spacing-16);
 }
 
@@ -1613,8 +1616,8 @@
 }
 
 .te-podium__entry--leader {
-  background: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
+  background: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
   padding-bottom: var(--spacing-24);
 }
 
@@ -1639,6 +1642,7 @@
 .te-podium__entry strong {
   display: block;
   font-size: var(--font-size-caption);
+  overflow-wrap: anywhere;
 }
 
 .te-podium__entry span {
@@ -1646,10 +1650,11 @@
   margin-top: var(--spacing-4);
   font-size: 11px;
   color: var(--color-text-muted);
+  overflow-wrap: anywhere;
 }
 
 .te-podium__entry--leader span {
-  color: var(--color-dark-on-surface);
+  color: var(--color-on-contrast-surface);
   opacity: 0.8;
 }
 
@@ -1709,12 +1714,12 @@
 }
 
 .te-switch[aria-checked="true"] {
-  background: var(--color-dark-surface);
+  background: var(--color-primary);
 }
 
 .te-switch[aria-checked="true"]::after {
   transform: translateX(22px);
-  background: var(--color-primary);
+  background: var(--color-dark-background);
 }
 
 .te-final-list {
@@ -1872,7 +1877,7 @@
 
 .te-badge-tone--critical {
   background: var(--color-error);
-  color: var(--color-surface);
+  color: var(--color-on-error);
 }
 
 .te-rule-options {
@@ -1966,6 +1971,13 @@
   .te-security-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .te-pin { font-size: 32px; }
   .te-podium__stage { gap: var(--spacing-4); }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Les bandeaux d'accent deviennent clairs : le lime n'y est plus lisible. */
+  .te-banner__icon { background: var(--color-dark-surface); border: 1px solid var(--color-outline); color: var(--color-primary); }
+  .te-success-stat strong,
+  .te-podium__entry--leader .te-podium__points { color: var(--color-on-contrast-surface); }
 }
 
 @media (prefers-reduced-motion: reduce) {
