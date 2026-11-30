@@ -12,6 +12,7 @@ coverage/
 api/env
 !.env.example
 !.env.docker.example
+!web/.env.local.example
 *.pem
 *.p12
 *.jks

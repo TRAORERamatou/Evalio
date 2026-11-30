@@ -32,10 +32,23 @@ export class ApiError extends Error {
 
 export function apiBaseUrl(): string {
   const configured = process.env.NEXT_PUBLIC_API_URL;
-  const base = configured && configured.trim() !== ""
-    ? configured.trim()
+  if (configured && configured.trim() !== "") {
+    return configured.trim().replace(/\/+$/, "");
+  }
+  // Pas d'URL configurée : en production on ne tente pas une API inexistante.
+  return isProduction()
+    ? "https://api.non-configuree.invalid/api/v1"
     : "http://localhost:3000/api/v1";
-  return base.replace(/\/+$/, "");
+}
+
+function isProduction(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
+/** Vrai si l'API n'a pas encore été configurée dans cet environnement. */
+export function isApiUnconfigured(): boolean {
+  const configured = process.env.NEXT_PUBLIC_API_URL;
+  return !configured || configured.trim() === "";
 }
 
 function asMessage(value: unknown): string | undefined {
@@ -60,6 +73,14 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       cache: "no-store",
     });
   } catch {
+    if (isApiUnconfigured()) {
+      throw new ApiError(
+        0,
+        "API_NOT_CONFIGURED",
+        "L'API n'est pas encore configurée sur cet environnement. "
+          + "Contactez l'équipe Evalio (Ramatou, Team Lead) pour obtenir l'URL de l'API.",
+      );
+    }
     throw new ApiError(
       0,
       "NETWORK_ERROR",
