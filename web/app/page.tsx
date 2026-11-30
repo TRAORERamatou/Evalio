@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { LandingScrollReveal } from "./_components/LandingScrollReveal";
+import { Icon } from "./_components/Icon";
+import { ScreenshotSlider } from "./_components/ScreenshotSlider";
+import type { Screenshot } from "./_components/ScreenshotSlider";
 
 export const metadata: Metadata = {
   title: "Evalio — L'app étudiante pour vos évaluations en classe",
@@ -12,100 +15,8 @@ export const metadata: Metadata = {
 const APK_URL =
   "https://github.com/TRAORERamatou/Evalio/releases/download/v1.0.0/evalio-v1.0.0.apk";
 
-/* Icônes SVG inline : aucune dépendance, aucun emoji. */
-type IconName =
-  | "download"
-  | "arrow-right"
-  | "clock"
-  | "shield"
-  | "clipboard-check"
-  | "chart"
-  | "phone"
-  | "users"
-  | "book"
-  | "check";
-
-const iconPaths: Record<IconName, ReactNode> = {
-  download: (
-    <>
-      <path d="M12 3v12" />
-      <path d="m7 10 5 5 5-5" />
-      <path d="M4 20h16" />
-    </>
-  ),
-  "arrow-right": (
-    <>
-      <path d="M4 12h16" />
-      <path d="m14 6 6 6-6 6" />
-    </>
-  ),
-  clock: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </>
-  ),
-  shield: (
-    <>
-      <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z" />
-      <path d="m9 12 2 2 4-4" />
-    </>
-  ),
-  "clipboard-check": (
-    <>
-      <rect x="5" y="4" width="14" height="17" rx="2" />
-      <path d="M9 4V2h6v2" />
-      <path d="m9 13 2 2 4-4" />
-    </>
-  ),
-  chart: (
-    <>
-      <path d="M4 20v-8" />
-      <path d="M10 20V4" />
-      <path d="M16 20v-6" />
-      <path d="M2 20h20" />
-    </>
-  ),
-  phone: (
-    <>
-      <rect x="6" y="2" width="12" height="20" rx="2" />
-      <path d="M11 18h2" />
-    </>
-  ),
-  users: (
-    <>
-      <circle cx="9" cy="8" r="3" />
-      <path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5" />
-      <path d="M16 6a3 3 0 0 1 0 6" />
-      <path d="M18 15c2 0.8 3 2.3 3 5" />
-    </>
-  ),
-  book: (
-    <>
-      <path d="M4 4h7a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H4z" />
-      <path d="M20 4h-3a3 3 0 0 0-3 3v13a3 3 0 0 1 3-3h3z" />
-    </>
-  ),
-  check: <path d="m5 12 4 4 10-10" />,
-};
-
-function Icon({ name }: { name: IconName }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {iconPaths[name]}
-    </svg>
-  );
-}
-
+/* Icônes SVG partagées : composant `Icon` + jeux d'icônes dans
+   web/app/_components/Icon.tsx. Aucune dépendance externe, aucun emoji. */
 const features = [
   {
     icon: "clock" as const,
@@ -173,7 +84,7 @@ const roles = [
   },
 ];
 
-const screenshots = [
+const screenshots: Screenshot[] = [
   {
     src: "/screenshots/01-courses.png",
     alt: "Écran Mes cours de l'application Evalio avec la liste des cours et le bouton Rejoindre un cours",
@@ -217,6 +128,11 @@ export default function Home() {
   return (
     <div className="landing" id="top">
       <a className="skip-link" href="#contenu">Aller au contenu principal</a>
+      {/* Fallback sans JavaScript : les éléments `data-reveal` restent visibles. */}
+      <noscript>
+        <style>{`[data-reveal]{opacity:1 !important;transform:none !important;transition:none !important;}`}</style>
+      </noscript>
+      <LandingScrollReveal />
 
       <header className="site-header">
         <div className="container site-header__inner">
@@ -312,7 +228,7 @@ export default function Home() {
 
         <section className="section" id="fonctionnalites" aria-labelledby="fonctionnalites-title">
           <div className="container">
-            <div className="section__head">
+            <div className="section__head" data-reveal>
               <p className="section__eyebrow">Fonctionnalités</p>
               <h2 className="section__title" id="fonctionnalites-title">
                 Tout ce qu'il faut pour une évaluation fiable
@@ -323,8 +239,13 @@ export default function Home() {
               </p>
             </div>
             <div className="grid grid--features">
-              {features.map((feature) => (
-                <article className="card" key={feature.title}>
+              {features.map((feature, index) => (
+                <article
+                  className="card"
+                  key={feature.title}
+                  data-reveal
+                  data-reveal-delay={index * 80}
+                >
                   <span className="card__icon">
                     <Icon name={feature.icon} />
                   </span>
@@ -338,7 +259,7 @@ export default function Home() {
 
         <section className="section section--alt" id="comment-ca-marche" aria-labelledby="etapes-title">
           <div className="container">
-            <div className="section__head">
+            <div className="section__head" data-reveal>
               <p className="section__eyebrow">Comment ça marche</p>
               <h2 className="section__title" id="etapes-title">
                 Trois étapes, du cours au résultat
@@ -346,7 +267,12 @@ export default function Home() {
             </div>
             <ol className="steps">
               {steps.map((step, index) => (
-                <li className="step" key={step.title}>
+                <li
+                  className="step"
+                  key={step.title}
+                  data-reveal
+                  data-reveal-delay={index * 80}
+                >
                   <span className="step__number" aria-hidden="true">
                     {index + 1}
                   </span>
@@ -360,7 +286,7 @@ export default function Home() {
 
         <section className="section" id="roles" aria-labelledby="roles-title">
           <div className="container">
-            <div className="section__head">
+            <div className="section__head" data-reveal>
               <p className="section__eyebrow">Un produit, quatre rôles</p>
               <h2 className="section__title" id="roles-title">
                 Chacun a son espace
@@ -371,8 +297,13 @@ export default function Home() {
               </p>
             </div>
             <div className="roles">
-              {roles.map((role) => (
-                <article className="role" key={role.title}>
+              {roles.map((role, index) => (
+                <article
+                  className="role"
+                  key={role.title}
+                  data-reveal
+                  data-reveal-delay={index * 80}
+                >
                   <div className="role__top">
                     <span className="role__icon">
                       <Icon name={role.icon} />
@@ -395,7 +326,7 @@ export default function Home() {
 
         <section className="section section--alt" id="apercu" aria-labelledby="apercu-title">
           <div className="container">
-            <div className="section__head">
+            <div className="section__head" data-reveal>
               <p className="section__eyebrow">Aperçu</p>
               <h2 className="section__title" id="apercu-title">
                 L'application, en images
@@ -405,27 +336,13 @@ export default function Home() {
                 et des enseignants.
               </p>
             </div>
-            <div className="shots">
-              {screenshots.map((shot) => (
-                <figure className="shot" key={shot.src}>
-                  <div className="shot__frame">
-                    <Image
-                      src={shot.src}
-                      alt={shot.alt}
-                      fill
-                      sizes="(max-width: 600px) 90vw, (max-width: 900px) 45vw, 30vw"
-                    />
-                  </div>
-                  <figcaption>{shot.title}</figcaption>
-                  <p>{shot.text}</p>
-                </figure>
-              ))}
-            </div>
+            {/* Slider d'apparu : scroll natif + snap, contrôlé par le client. */}
+            <ScreenshotSlider screenshots={screenshots} />
           </div>
         </section>
 
         <section className="section download" id="telecharger" aria-labelledby="download-title">
-          <div className="container download__inner">
+          <div className="container download__inner" data-reveal>
             <div>
               <p className="section__eyebrow download__eyebrow">Téléchargement</p>
               <h2 className="download__title" id="download-title">
