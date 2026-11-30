@@ -5,12 +5,13 @@ services:
     dockerfilePath: ./api/Dockerfile
     dockerContext: ./api
     plan: free
-    healthCheckPath: /api/v1/health
+    # Health check HTTP désactivé pour l'instant : /api/v1/health est compté
+    # par le limiteur global (100 req / 15 min) et peut renvoyer 429.
+    # Voir docs/15-guide-deploiement.md §4.3 avant de réactiver.
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 3000
+      # PORT est injecté automatiquement par Render ; ne pas le fixer ici.
       - key: MONGODB_URI
         sync: false
       - key: JWT_ACCESS_SECRET
