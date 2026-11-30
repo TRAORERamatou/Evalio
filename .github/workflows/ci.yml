@@ -23,6 +23,7 @@ jobs:
     outputs:
       api: ${{ steps.filter.outputs.api }}
       app: ${{ steps.filter.outputs.app }}
+      docker: ${{ steps.filter.outputs.docker }}
       has_app: ${{ steps.exists.outputs.has_app }}
     steps:
       - uses: actions/checkout@v4 # pinned major version
@@ -44,6 +45,14 @@ jobs:
             app:
               - 'app/**'
               - '.github/workflows/ci.yml'
+            docker:
+              - 'api/**'
+              - 'api/Dockerfile'
+              - 'api/.dockerignore'
+              - 'docker-compose.yml'
+              - '.env.docker.example'
+              - 'render.yaml'
+              - '.github/workflows/ci.yml'
 
   api:
     needs: changes
@@ -64,6 +73,21 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+
+  docker:
+    needs: changes
+    if: needs.changes.outputs.docker == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4 # pinned major version
+      - name: Validate docker-compose.yml
+        # Valeur factice : la validation du fichier n'a besoin d'aucun secret réel.
+        env:
+          JWT_ACCESS_SECRET: ci-validation-placeholder-not-a-real-secret-000000000000
+        run: docker compose config --quiet
+      - name: Build production image (runtime target)
+        run: docker build --target runtime --tag evalio-api:ci ./api
 
   app:
     needs: changes
@@ -117,7 +141,7 @@ jobs:
           bash .github/scripts/tests-present.sh
 
   required:
-    needs: [api, app, secrets, tests-present]
+    needs: [api, app, docker, secrets, tests-present]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -126,6 +150,7 @@ jobs:
         run: |
           if [ "${{ needs.api.result }}" = "failure" ] || [ "${{ needs.api.result }}" = "cancelled" ]; then exit 1; fi
           if [ "${{ needs.app.result }}" = "failure" ] || [ "${{ needs.app.result }}" = "cancelled" ]; then exit 1; fi
+          if [ "${{ needs.docker.result }}" = "failure" ] || [ "${{ needs.docker.result }}" = "cancelled" ]; then exit 1; fi
           if [ "${{ needs.secrets.result }}" = "failure" ] || [ "${{ needs.secrets.result }}" = "cancelled" ]; then exit 1; fi
           if [ "${{ needs.tests-present.result }}" = "failure" ] || [ "${{ needs.tests-present.result }}" = "cancelled" ]; then exit 1; fi
           echo "All applicable CI checks passed."
