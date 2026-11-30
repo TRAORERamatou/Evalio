@@ -5,7 +5,7 @@ import { FormEvent, useState } from "react";
 import { apiFetch, errorMessage, storeSession } from "../../lib/api";
 import type { LoginResponse } from "../../lib/types";
 
-const TEACHER_ROLES = ["teacher", "admin", "super_admin"];
+const WEB_ROLES = ["student", "teacher", "admin", "super_admin"];
 
 export default function LoginPage() {
   const router = useRouter();
@@ -23,18 +23,20 @@ export default function LoginPage() {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
-      if (!TEACHER_ROLES.includes(data.user?.role)) {
-        setError("Cet espace est réservé aux comptes enseignants et administrateurs.");
+      if (!WEB_ROLES.includes(data.user?.role)) {
+        setError("Cet espace est réservé aux comptes étudiants, enseignants et administrateurs.");
         return;
       }
       storeSession(data.accessToken ?? data.token ?? "", data.user.role);
-      // Chaque rôle dispose de son espace ; les enseignants gardent /teachers.
+      // Chaque rôle dispose de son espace web ; les autres redirections restent inchangées.
       const destination =
-        data.user.role === "super_admin"
-          ? "/super-admin"
-          : data.user.role === "admin"
-            ? "/admin"
-            : "/teachers";
+        data.user.role === "student"
+          ? "/student"
+          : data.user.role === "super_admin"
+            ? "/super-admin"
+            : data.user.role === "admin"
+              ? "/admin"
+              : "/teachers";
       router.push(destination);
     } catch (caught) {
       setError(errorMessage(caught));
