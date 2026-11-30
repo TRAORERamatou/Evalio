@@ -1,5 +1,5 @@
 import { Server, Socket } from 'socket.io';
-import { NextFunction, Request } from 'express';
+import jwt from 'jsonwebtoken';
 import { AppError } from '../../core/errors.js';
 
 interface AuthenticatedSocket extends Socket {
@@ -19,7 +19,7 @@ export function initLiveSocket(httpServer: any) {
     transports: ['websocket'],
   });
 
-  io.use((socket: AuthenticatedSocket, next: NextFunction) => {
+  io.use((socket: AuthenticatedSocket, next: any) => {
     try {
       const auth = socket.handshake.auth || {};
       const token = auth.token || auth.authorization?.replace('Bearer ', '');
@@ -28,12 +28,19 @@ export function initLiveSocket(httpServer: any) {
         return next(new AppError(401, 'AUTH_ERROR', 'Token required'));
       }
 
-      socket.userId = 'temp-user-id';
-      socket.role = 'teacher';
+      try {
+        const decoded: any = jwt.verify(token, process.env.JWT_ACCESS_SECRET as string);
+        socket.userId = decoded._id;
+        socket.role = decoded.role;
+      }
+      catch (err) {
+        return next(new AppError(401, 'AUTH_ERROR', 'Invalid or expired token'));
+      }
+
       next();
     }
-    catch (err: any) {
-      next(new AppError(401, 'AUTH_ERROR', 'Invalid token'));
+    catch (err) {
+      next(new AppError(500, 'INTERNAL_SERVER_ERROR', 'Middleware error'));
     }
   });
 
@@ -44,8 +51,8 @@ export function initLiveSocket(httpServer: any) {
     // Client joins a quiz session
     socket.on('session:join', (sessionId: string, callback: (error?: string) => void) => {
       try {
-        (socket as any).quizId = sessionId;
-        (socket as any).join(sessionId);
+        socket.quizId = sessionId;
+        socket.join(sessionId);
 
         const sessionData = quizSessions.get(sessionId) || new Map();
         quizSessions.set(sessionId, sessionData);
@@ -121,7 +128,7 @@ export function initLiveSocket(httpServer: any) {
           distribution: { correct: false, selected: data.selectedOptionIds },
         });
 
-        callback(null, { isCorrect: false, questionId: data.questionId });
+        callback(undefined, { isCorrect: false, questionId: data.questionId });
       }
       catch (callbackErr: any) {
         callback(callbackErr.message);

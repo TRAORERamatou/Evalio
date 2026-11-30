@@ -650,7 +650,16 @@ router.patch('/questions/:questionId', authenticate, authorize('teacher', 'admin
         },
       });
     }
-    await assertCourseOwner(question.quizId.toString(), req.user!._id.toString());
+    const quiz = await Quiz.findById(question.quizId);
+    if (!quiz) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found.',
+        },
+      });
+    }
+    await assertCourseOwner(quiz.courseId.toString(), req.user!._id.toString());
     const allowed = ['text', 'points', 'options', 'timeLimitSec', 'correctOptionIds'];
     for (const key of Object.keys(req.body)) {
       if (allowed.includes(key)) {
@@ -697,7 +706,16 @@ router.delete('/questions/:questionId', authenticate, authorize('teacher', 'admi
         },
       });
     }
-    await assertCourseOwner(question.quizId.toString(), req.user!._id.toString());
+    const quiz = await Quiz.findById(question.quizId);
+    if (!quiz) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found.',
+        },
+      });
+    }
+    await assertCourseOwner(quiz.courseId.toString(), req.user!._id.toString());
     await question.deleteOne();
     res.status(204).send();
   } catch (error: any) {
@@ -835,24 +853,21 @@ router.post('/super/schools/:schoolId/admins', authenticate, authorize('super_ad
   }
 });
 
-router.get('/super/users', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
-  res.json({ data: [] });
-});
-
-router.get('/super/users', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
-  try {
-    const { search, role, schoolId } = req.query;
-    res.json({ data: [], params: { search, role, schoolId } });
-  } catch (error: any) {
-    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
-  }
-});
-
 router.patch('/super/users/:userId', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
   try {
     const { userId } = req.params;
     const updates = req.body;
     res.json({ data: { userId, updated: Object.keys(updates) } });
+  } catch (error: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
+  }
+});
+
+// Super administration (C2)
+router.get('/super/users', authenticate, authorize('super_admin'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { search, role, schoolId } = req.query;
+    res.json({ data: [], params: { search, role, schoolId } });
   } catch (error: any) {
     res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: error.message } });
   }
