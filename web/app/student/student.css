@@ -304,7 +304,7 @@
 .st-badge--warning { background: var(--color-warning-container); color: var(--color-warning); }
 .st-badge--error { background: var(--color-error-container); color: var(--color-error); }
 .st-badge--info { background: var(--color-info-container); color: var(--color-info); }
-.st-badge--dark { background: var(--color-dark-surface); color: var(--color-dark-on-surface); }
+.st-badge--dark { background: var(--color-contrast-surface); color: var(--color-on-contrast-surface); }
 
 .st-avatar {
   position: relative;
@@ -381,21 +381,14 @@
 }
 
 .st-button--primary { background: var(--color-primary); color: var(--color-on-primary); }
-.st-button--dark { background: var(--color-dark-surface); color: var(--color-dark-on-surface); }
+.st-button--dark { background: var(--color-contrast-surface); color: var(--color-on-contrast-surface); }
 .st-button--muted { background: var(--color-field); color: var(--color-text); }
 .st-button--outline { background: var(--color-surface); border-color: var(--color-outline); color: var(--color-text); }
 .st-button--small { min-height: 38px; padding: 0 var(--spacing-16); font-size: var(--font-size-caption); }
 .st-button--block { width: 100%; }
 .st-button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 3px solid var(--color-link);
-  outline-offset: 2px;
-}
+/* Le focus visible est défini une seule fois dans globals.css. */
 
 .st-field { margin-bottom: var(--spacing-16); }
 .st-field__label { display: flex; justify-content: space-between; gap: var(--spacing-8); margin-bottom: var(--spacing-8); font-size: var(--font-size-caption); font-weight: 600; }
@@ -462,11 +455,21 @@ select:focus-visible {
   cursor: pointer;
 }
 
-.st-chip--active { background: var(--color-dark-surface); border-color: var(--color-dark-surface); color: var(--color-dark-on-surface); }
+.st-chip--active { background: var(--color-contrast-surface); border-color: var(--color-contrast-surface); color: var(--color-on-contrast-surface); }
 .st-chip__count { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius-button); background: var(--color-field); color: var(--color-text); font-size: 11px; }
 .st-chip--active .st-chip__count { background: var(--color-primary); color: var(--color-on-primary); }
 
-.st-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--color-outline); border-radius: var(--radius-card); }
+/* Défilement horizontal des tableaux : la barre reste visible pour indiquer
+   qu'il existe des colonnes hors écran sur mobile. */
+.st-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-outline) transparent;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-card);
+}
 .st-table { width: 100%; min-width: 640px; border-collapse: collapse; background: var(--color-surface); }
 .st-table th,
 .st-table td { padding: var(--spacing-12) var(--spacing-16); text-align: left; border-bottom: 1px solid var(--color-outline); }
@@ -531,18 +534,18 @@ select:focus-visible {
   gap: var(--spacing-16);
   padding: var(--spacing-24);
   border-radius: var(--radius-card);
-  background: var(--color-dark-surface);
-  color: var(--color-dark-on-surface);
+  background: var(--color-contrast-surface);
+  color: var(--color-on-contrast-surface);
 }
 
 .st-course-hero__copy { max-width: 560px; }
 .st-course-hero__title { margin: var(--spacing-12) 0 var(--spacing-8); font-size: clamp(24px, 3vw, 32px); }
-.st-course-hero__lead { margin: 0; color: var(--color-dark-on-surface); opacity: 0.8; line-height: 1.6; }
+.st-course-hero__lead { margin: 0; color: var(--color-on-contrast-surface); opacity: 0.8; line-height: 1.6; }
 .st-course-hero .st-button { justify-self: start; }
 
 .st-course-tabs { display: flex; flex-wrap: wrap; gap: var(--spacing-8); margin: var(--spacing-24) 0 var(--spacing-16); }
 .st-course-tab { min-height: 42px; padding: 0 var(--spacing-16); border: 1px solid var(--color-outline); border-radius: var(--radius-button); background: var(--color-field); color: var(--color-text-muted); font-size: var(--font-size-caption); font-weight: 700; cursor: pointer; }
-.st-course-tab--active { background: var(--color-dark-surface); border-color: var(--color-dark-surface); color: var(--color-dark-on-surface); }
+.st-course-tab--active { background: var(--color-contrast-surface); border-color: var(--color-contrast-surface); color: var(--color-on-contrast-surface); }
 
 .st-quiz-list { display: grid; gap: var(--spacing-12); }
 .st-quiz-row { display: flex; align-items: center; gap: var(--spacing-16); padding: var(--spacing-16); background: var(--color-surface); border: 1px solid var(--color-outline); border-radius: var(--radius-field); }
@@ -609,12 +612,12 @@ select:focus-visible {
 .st-grid-legend__item { display: inline-flex; align-items: center; gap: var(--spacing-8); }
 .st-grid-swatch { width: 14px; height: 14px; border: 1px solid var(--color-outline); border-radius: 4px; background: var(--color-field); }
 .st-grid-swatch--answered { background: var(--color-primary-container); border-color: var(--color-primary); }
-.st-grid-swatch--current { background: var(--color-dark-surface); border-color: var(--color-dark-surface); }
+.st-grid-swatch--current { background: var(--color-contrast-surface); border-color: var(--color-contrast-surface); }
 
 .st-number-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--spacing-12); padding: var(--spacing-16); }
 .st-number-cell { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--color-outline); border-radius: var(--radius-field); background: var(--color-field); color: var(--color-text-muted); font-size: var(--font-size-body-lg); font-weight: 700; text-decoration: none; }
 .st-number-cell--answered { background: var(--color-primary-container); color: var(--color-on-primary-container); border-color: var(--color-primary); }
-.st-number-cell--current { background: var(--color-dark-surface); color: var(--color-dark-on-surface); border-color: var(--color-dark-surface); }
+.st-number-cell--current { background: var(--color-contrast-surface); color: var(--color-on-contrast-surface); border-color: var(--color-contrast-surface); }
 .st-grid-actions { display: grid; gap: var(--spacing-12); margin-top: var(--spacing-24); }
 
 /* --- ST-09 Dialogue d'avertissement ------------------------------------ */
@@ -646,7 +649,7 @@ select:focus-visible {
 .st-ejected-box { padding: var(--spacing-16); border-radius: var(--radius-field); background: var(--color-field); line-height: 1.6; }
 .st-progress-line { display: flex; align-items: center; gap: var(--spacing-12); }
 .st-progress-line__bar { flex: 1; height: 8px; overflow: hidden; border-radius: var(--radius-button); background: var(--color-field); }
-.st-progress-line__bar i { display: block; height: 100%; background: var(--color-dark-surface); }
+.st-progress-line__bar i { display: block; height: 100%; background: var(--color-contrast-surface); }
 .st-progress-line strong { font-size: var(--font-size-body-lg); }
 
 /* --- ST-11 Devoir remis ------------------------------------------------- */
@@ -666,12 +669,12 @@ select:focus-visible {
 
 /* --- ST-12 Résultats du devoir ----------------------------------------- */
 
-.st-score-panel { display: grid; gap: var(--spacing-16); padding: var(--spacing-24); border-radius: var(--radius-card); background: var(--color-dark-surface); color: var(--color-dark-on-surface); }
+.st-score-panel { display: grid; gap: var(--spacing-16); padding: var(--spacing-24); border-radius: var(--radius-card); background: var(--color-contrast-surface); color: var(--color-on-contrast-surface); }
 .st-score-panel__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-12); }
 .st-score-panel__value { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-16); }
 .st-score-panel__value strong { font-size: clamp(36px, 5vw, 52px); line-height: 1; }
 .st-grade-pill { display: grid; place-items: center; min-width: 62px; height: 62px; border-radius: 50%; background: var(--color-primary); color: var(--color-on-primary); font-size: 20px; font-weight: 700; }
-.st-score-panel__bar { height: 10px; overflow: hidden; border-radius: var(--radius-button); background: color-mix(in srgb, var(--color-dark-on-surface) 20%, transparent); }
+.st-score-panel__bar { height: 10px; overflow: hidden; border-radius: var(--radius-button); background: color-mix(in srgb, var(--color-on-contrast-surface) 20%, transparent); }
 .st-score-panel__bar i { display: block; height: 100%; border-radius: inherit; background: var(--color-primary); }
 .st-score-panel__stats { display: flex; flex-wrap: wrap; gap: var(--spacing-16); font-size: var(--font-size-caption); opacity: 0.85; }
 
@@ -804,6 +807,11 @@ select:focus-visible {
   .st-question-actions { flex-direction: column; align-items: stretch; }
   .st-question-actions__group { justify-content: space-between; }
   .st-question-actions__group .st-button { flex: 1; padding-inline: var(--spacing-8); }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Le panneau de résultat devient clair : les pastilles lime gardent un contour. */
+  .st-course-hero .st-button, .st-grade-pill { border-color: var(--color-on-contrast-surface); }
 }
 
 @media (prefers-reduced-motion: reduce) {

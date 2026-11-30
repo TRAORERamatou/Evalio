@@ -37,6 +37,14 @@
   --color-dark-surface: #1a1c19;
   --color-dark-on-surface: #f9faf5;
 
+  /* Couleur de texte sur un fond d'erreur plein (boutons, pastilles). */
+  --color-on-error: #ffffff;
+
+  /* Surfaces d'accent « inversées » : sombres en mode clair, claires en mode
+     sombre. Les panneaux parallèles restent donc lisibles dans les deux modes. */
+  --color-contrast-surface: var(--color-dark-surface);
+  --color-on-contrast-surface: var(--color-dark-on-surface);
+
   --font-family: "Liberation Sans", Arial, sans-serif;
   --font-size-title: 25px;
   --font-size-body: 13px;
@@ -70,6 +78,20 @@ body {
 }
 h1, h2, h3 { font-family: var(--font-family); }
 a { color: var(--color-link); }
+
+/* Règles communes à tous les espaces : le focus clavier reste toujours visible
+   et aucune image ne peut élargir son conteneur sur un écran étroit. */
+img { max-width: 100%; }
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--color-link);
+  outline-offset: 2px;
+}
 
 /* ==========================================================================
    Landing page
@@ -680,5 +702,7 @@ a { color: var(--color-link); }
     --color-text-secondary: #f9faf5;
     --color-text-muted: #c7c9c2;
     --color-link: #b7e87a;
+    --color-contrast-surface: #ebfed2;
+    --color-on-contrast-surface: #0f2410;
   }
 }
