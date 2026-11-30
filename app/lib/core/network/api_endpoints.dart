@@ -20,4 +20,8 @@ abstract final class ApiEndpoints {
   static const String attempts = '/attempts';
   static String attemptAnswers(String id) => '/attempts/$id/answers';
   static String attemptSubmit(String id) => '/attempts/$id/submit';
+
+  // Live sessions
+  static const String joinLiveSession = '/live-sessions/join';
+  static String liveSession(String sessionId) => '/live-sessions/$sessionId';
 }
