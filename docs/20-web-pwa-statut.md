@@ -13,7 +13,9 @@ Sur le web, le rôle **`admin`** représente l'**administrateur d'établissement
 | `super_admin` | Administrateur de la **plateforme** : écoles, comptes globaux, audit, suspension | `/super-admin` |
 | `admin` | Administrateur **d'établissement** : structure, classes, enseignants, barème, relevés reçus | `/admin` |
 | `teacher` | Enseignant : cours, quiz, tentatives, grading, délibération, réclamations, live | `/teachers` |
-| `student` | Étudiant : **app Flutter**, pas de PWA dédiée ; landing = information + téléchargement APK | `/` (landing) |
+| `student` | Étudiant : cours, tentative, focus, résultats, réclamations — **aussi sur le web** (décision du 30/11) | `/student` + landing `/` (téléchargement APK) |
+
+La décision initiale (« étudiant = app Flutter uniquement ») est **révoquée** : la direction a confirmé que **tous les rôles**, y compris `student`, doivent avoir un espace web responsive. L'application Flutter reste disponible et on continue à la proposer en téléchargement direct depuis la landing, mais elle n'est plus le seul client étudiant.
 
 Conséquence : les écrans **AD-01..07** décrits comme « administration » dans `docs/14-ui-design.md` correspondent au rôle `admin` (établissement), et les écrans **SA-01..09** au rôle `super_admin` (plateforme). Ne pas fusionner les deux espaces.
 
@@ -23,7 +25,9 @@ Conséquence : les écrans **AD-01..07** décrits comme « administration » dan
 - **Landing** (`web/app/page.tsx`) : héros, fonctionnalités, rôle, aperçus, section téléchargement APK étudiant (lien vers la release GitHub `v1.0.0`), consignes d'installation Android.
 - **Super-admin** (`web/app/super-admin/**`) : 8 pages fidèles aux frames SA-01..09, guard de rôle, mode démo `?demo=1`, données de repli.
 - **Enseignant** (`web/app/teachers/**`) : cours, quiz, tentatives, grading, délibération, révisions + `AuthGuard`.
-- **En cours** : `/admin` (AD-01..07) et compléments enseignant (TE-23..27, live TE-20..22) sur des branches non mergées.
+- **Admin établissement** (`web/app/admin/**`) : 7 pages AD-01..07 (mergées).
+- **Enseignant complété** (`web/app/teachers/**`) : TE-23..27, live TE-20..22 (mergé).
+- **Étudiant web** (`web/app/student/**`) : à créer à partir des frames SH-01..05 et ST-01..16.
 
 ## 3. Travail restant — adaptation desktop responsive
 
@@ -32,10 +36,9 @@ Toutes les frames Figma fournies sont **au format mobile** (`designer/frames/`, 
 1. **Refonte desktop des espaces déjà livrés** :
    - `/super-admin` : convertir la navigation mobile en sidebar desktop large, tableaux de comptes/écoles multi-colonnes, pastry de page large.
    - `/teachers` : grille de cours/quiz en cartes larges, tableaux de tentatives et de notation, zone de grading deux panneaux (copie à gauche, barème à droite).
-2. **Nouveaux écrans à adapter** :
-   - `/admin` : structure/classes/enseignants/barème/relevés en tableau desktop.
-   - Réclamations TE-23/24, composantes TE-25, brouillon TE-26, versions TE-27, live TE-20..22.
-3. **Points transverses** :
+2. **Espace étudiant web à créer puis adapter** : `/student` (cours, rejoindre, tentative/question/grille, avertissement, résultat, correction, réclamations, profil), frames SH-01..05 + ST-01..16.
+3. **Refonte desktop des espaces existants** : `/admin`, `/super-admin`, `/teachers` déjà créés en version mobile → adapter en tableaux/grilles larges.
+4. **Points transverses** :
    - Vérifier chaque `@media` et éviter les débordements sur 1280px / 1920px.
    - Dark mode : tokens `web/app/globals.css`, contraste du logo à générer séparément (pas encore fait).
    - Accessibilité : navigation clavier, focus visible, libellés, `aria-*`.
