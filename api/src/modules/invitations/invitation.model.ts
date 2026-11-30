@@ -1,6 +1,7 @@
-import { Schema, Document } from 'mongoose';
+import { model, Schema, Types } from 'mongoose';
 
 export interface IInvitation {
+  _id: Types.ObjectId;
   email: string;
   role: 'teacher' | 'admin';
   token: string;
@@ -8,6 +9,7 @@ export interface IInvitation {
   usedAt?: Date;
   invitedBy: string;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 const InvitationSchema: Schema<IInvitation> = new Schema(
@@ -19,6 +21,7 @@ const InvitationSchema: Schema<IInvitation> = new Schema(
     usedAt: { type: Date },
     invitedBy: { type: String, required: true },
     createdAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: Date.now },
   },
   { timestamps: true }
 );
@@ -29,12 +32,13 @@ InvitationSchema.index({ email: 1, role: 1 });
 
 InvitationSchema.set('toJSON', {
   transform: (_doc, ret) => {
-    ret.id = ret._id.toString();
-    delete ret._id;
-    delete ret.__v;
-    return ret;
+    const plain = ret as unknown as Record<string, unknown>;
+    plain.id = String(plain._id);
+    delete plain._id;
+    delete plain.__v;
+    return plain;
   },
 });
 
-export const Invitation = {} as any;
+export const Invitation = model<IInvitation>('Invitation', InvitationSchema);
 export default Invitation;
