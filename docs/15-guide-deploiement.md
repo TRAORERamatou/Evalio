@@ -19,10 +19,11 @@ Les fichiers `.env`, `.env.*` sont ignorés par Git (voir `.gitignore`) ; seuls 
 
 ### Périmètre
 
-Il s'agit d'un déploiement de **démonstration académique**. Deux limites réelles du code actuel, vérifiées dans le dépôt :
+Il s'agit d'un déploiement de **démonstration académique**. État vérifié dans le dépôt le 30 novembre 2026 (après fusion de la PR #30 / T11) :
 
-- `api/src/routes/api.routes.ts` stocke encore les mots de passe en clair (`TODO: Argon2id en production`) ;
-- `api/src/config/env.ts` déclare une taille minimale de 32 caractères pour `JWT_ACCESS_SECRET`, mais `loadEnv()` n'est pas encore appelé au démarrage dans `api/src/server.ts` : un secret court ne sera donc pas rejeté automatiquement.
+- les mots de passe sont hachés en **Argon2id** (`@node-rs/argon2`) ; le refresh token est **opaque**, stocké en empreinte SHA-256 en base, et l'access token porte un `sid` révoqué au logout ;
+- `loadEnv()` est appelé au démarrage dans `api/src/server.ts` : un `JWT_ACCESS_SECRET` de moins de 32 caractères est donc **rejeté au lancement** avec `Invalid environment: JWT_ACCESS_SECRET: must be at least 32 characters` ;
+- le limiteur global compte aussi `/api/v1/health` (`api/src/middleware/rate-limit.middleware.ts`) : voir §4.3 avant d'activer une sonde HTTP.
 
 **Conséquence : ne pas y mettre de vrais comptes, notes ou données d'élèves**, et ne pas présenter cette URL comme un service production. La charte d'équipe rappelle par ailleurs que toute publication ou déploiement en établissement nécessite un accord écrit séparé (`docs/00-team-charter.md`, §8).
 
@@ -41,6 +42,21 @@ flowchart LR
 - L'app Flutter parle directement à l'API avec `API_URL` passé en `--dart-define` ; la valeur doit contenir le suffixe `/api/v1` (voir `app/lib/core/config.dart`).
 - HTTPS/TLS partout : le build Android bloque le HTTP en clair, et un mélange HTTP/HTTPS depuis une page Vercel serait bloqué par le navigateur.
 - Le mode live Socket.IO prévu dans `docs/03-architecture.md` utilisera le même service Render ; ne pas prévoir de port ou de domaine supplémentaire.
+- **L'API est livrée en image Docker** (`api/Dockerfile`, cible `runtime`) conformément à `render.yaml` et à l'ADR-001. Le web et l'APK ne sont pas containerisés.
+
+### Développement local : avec ou sans Docker
+
+`docker-compose.yml` est le chemin recommandé : il démarre MongoDB 8 en replica set `rs0` (obligatoire pour les transactions) et l'API en hot reload avec Node 24, soit le même runtime qu'en production.
+
+```bash
+cp .env.docker.example .env
+# renseigner JWT_ACCESS_SECRET (32+ caractères) dans .env à la racine
+docker compose up --build
+```
+
+Sans Docker : démarrer MongoDB localement **en replica set**, ou utiliser Atlas, puis lancer l'API avec `cd api && npm ci && npm run dev` et un `api/.env` copié depuis `api/.env.example`.
+
+**Règle absolue :** le nom d'hôte `mongo` n'existe **que dans le réseau Docker**. L'URI `mongodb://mongo:27017/evalio?replicaSet=rs0`, utilisée par le compose, échoue hors conteneur avec `getaddrinfo EAI_AGAIN mongo`. Hors Docker, utiliser `mongodb://127.0.0.1:27017/evalio` ou l'URI Atlas `mongodb+srv://...` — jamais l'URI du compose.
 
 ---
 
@@ -92,20 +108,24 @@ Valeur à renvoyer : la chaîne **complète**, intitulée `MONGODB_URI`. Ne jama
 
 ### 4.1 Créer le Web Service
 
-1. Sur `https://dashboard.render.com`, **New → Web Service** et connecter le dépôt GitHub `TRAORERamatou/Evalio` (une installation de l'app GitHub peut être nécessaire).
-2. Paramètres :
+1. Sur `https://dashboard.render.com`, **New → Blueprint** et connecter le dépôt GitHub `TRAORERamatou/Evalio` (une installation de l'app GitHub peut être nécessaire). Le fichier `render.yaml` à la racine décrit déjà le service `evalio-api`.
+2. Paramètres (déjà portés par `render.yaml`, à vérifier si le service est créé manuellement) :
 
 | Champ | Valeur | Pourquoi (vérifié dans le repo) |
 |---|---|---|
 | Branch | `main` | branche protégée, source des releases |
-| Root Directory | `api` | `api/package.json` est le manifeste de l'API |
-| Runtime | **Node 24** | `.nvmrc` = `24` et `api/package.json` → `engines.node: ">=24"` |
-| Build Command | `npm ci && npm run build` | `npm run build` = `tsc -p tsconfig.build.json`, produit `dist/server.js` |
-| Start Command | `npm run start` | script = `node dist/server.js` |
+| Runtime | **Docker** | `render.yaml` → `runtime: docker` ; l'ADR-001 retient l'image comme artefact reproductible |
+| Dockerfile Path | `./api/Dockerfile` | `render.yaml` → `dockerfilePath` |
+| Docker Context | `./api` | `render.yaml` → `dockerContext` ; contient `package.json`, `src/`, `tsconfig*.json` |
+| Image utilisée | cible `runtime` | dernier `FROM` du Dockerfile : dépendances de production seulement, utilisateur non-root, Node 24 Alpine |
+| Build Command | **aucun** | `npm ci` et `tsc -p tsconfig.build.json` sont exécutés dans les étapes `deps` et `build` du Dockerfile |
+| Start Command | **aucun** | `CMD ["node", "dist/server.js"]` du Dockerfile |
 | Plan | **Free** | suffisant pour la démo, sans coût imprévu |
-| Health Check Path | `/api/v1/health` (avec réserve, voir 4.3) | route définie dans `api/src/routes/api.routes.ts`, montée par `api/src/server.ts` |
+| Health Check Path | **laisser vide pour l'instant** | `/api/v1/health` est compté par le limiteur global — voir §4.3 |
 
-Ne **pas** utiliser `npm run dev` sur Render : c'est `tsx watch`, prévu pour le hot-reload local uniquement.
+Le Dockerfile gère aussi `HEALTHCHECK` au niveau conteneur sur `/api/v1/health` : le désactiver de la même façon tant que le limiteur n'a pas été corrigé.
+
+Ne **pas** utiliser `npm run dev` sur Render : c'est `tsx watch`, prévu pour le hot-reload local (cible `dev` du Dockerfile, utilisée uniquement par `docker-compose.yml`).
 
 3. Nom du service proposé : `evalio-api` (l'URL résultante sera de la forme `https://evalio-api.onrender.com` — à confirmer après création, ne pas la supposer).
 
@@ -115,10 +135,10 @@ Ne **pas** utiliser `npm run dev` sur Render : c'est `tsx watch`, prévu pour le
 
 | Nom | Valeur | Où la trouver / comment la générer | Obligatoire ? |
 |---|---|---|---|
-| `NODE_ENV` | `production` | fixe | oui |
-| `PORT` | `10000` | Render injecte déjà `PORT` automatiquement ; ne pas la remplacer par `3000` (valeur par défaut du code local) | fourni automatiquement par Render |
-| `MONGODB_URI` | chaîne `mongodb+srv://...` | section 3.3, fournie par Ramatou | oui |
-| `JWT_ACCESS_SECRET` | chaîne générée | commande ci-dessous | oui, **≥ 32 caractères** (96 produits) |
+| `NODE_ENV` | `production` | fixe (déjà dans `render.yaml`) | oui |
+| `PORT` | fourni automatiquement par Render | le code lit `process.env.PORT` ; ne pas le fixer à `3000` ni à `10000` (valeurs par défaut du code local) | fourni automatiquement |
+| `MONGODB_URI` | chaîne `mongodb+srv://...` | section 3.3, fournie par Ramatou (`sync: false` dans `render.yaml`) | oui |
+| `JWT_ACCESS_SECRET` | chaîne générée | commande ci-dessous (`sync: false` dans `render.yaml`) | oui, **≥ 32 caractères** (96 produits) |
 | `CORS_ORIGIN` | URL Vercel, ex. `https://<projet>.vercel.app` | section 5, fournie par Ramatou | **non**, voir note |
 | `JWT_REFRESH_SECRET` | aucun | — | **non**, voir note |
 
@@ -128,21 +148,23 @@ Génération du secret (à faire par Ramatou, sur sa machine, puis à transmettr
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Notes importantes sur les deux dernières lignes du tableau, vérifiées dans le code :
+Notes importantes sur les deux dernières lignes du tableau, vérifiées dans le code après la PR #30 :
 
-- `api/src/config/env.ts` ne valide que `NODE_ENV`, `PORT`, `MONGODB_URI` et `JWT_ACCESS_SECRET`. `CORS_ORIGIN` et `JWT_REFRESH_SECRET` y sont commentés comme `HYPOTHESE TODO (API Lead)`.
+- `api/src/config/env.ts` ne valide que `NODE_ENV`, `PORT`, `MONGODB_URI` et `JWT_ACCESS_SECRET` ; `CORS_ORIGIN` reste commenté comme `HYPOTHESE TODO (API Lead)`.
 - `api/src/server.ts` appelle `cors()` sans restriction d'origine : aujourd'hui, toute origine est autorisée. Renseigner `CORS_ORIGIN` n'aura donc **aucun effet tant que l'API Lead n'aura pas câblé la variable** — ne pas en déduire que CORS est sécurisé.
-- Les refresh tokens sont actuellement signés avec `JWT_ACCESS_SECRET` (`api/src/routes/api.routes.ts`), pas avec `JWT_REFRESH_SECRET`. Ne pas créer ce dernier « au cas où » : il serait ignoré et créerait une fausse impression de sécurité.
+- Les refresh tokens sont **opaques** (`randomBytes(32)`), stockés en empreinte SHA-256 dans `sessions.refreshTokenHash` et rotateurs à chaque usage. `JWT_REFRESH_SECRET` n'existe pas : ne pas le créer « au cas où ».
 
 ### 4.3 Vérification du service
 
-Après le premier déploiement, l'onglet **Logs** doit afficher `API running on port 10000` puis `MongoDB Connected: ...` et `Database: evalio`. Si le processus s'arrête immédiatement, relire la section 8.
+Après le premier déploiement, l'onglet **Logs** du conteneur Render doit afficher `API running on port <PORT> (production)` puis `MongoDB Connected: ...` et `Database: evalio`. Le port affiché est celui injecté par Render via `process.env.PORT` : ne pas s'attendre à un `10000` fixe, et ne pas chercher de ligne de compilation `tsc` dans les logs — la compilation a déjà eu lieu dans l'image Docker. Si le conteneur s'arrête immédiatement, relire la section 8.
 
-**Piège vérifié dans le code :** `api/src/middleware/rate-limit.middleware.ts` applique un limiteur global de **100 requêtes / 15 minutes** à tout `/api/v1/`, y compris `/health`. Or Render sonde le health check toutes les quelques secondes : la sonde peut épuiser le quota, renvoyer `429` et provoquer des redémarrages en boucle. Avant d'activer le *Health Check Path* HTTP, exclure `/api/v1/health` du limiteur (tâche pour l'API Lead) ou, à défaut, laisser la sonde TCP par défaut de Render et ne pas renseigner de chemin.
+**Piège vérifié dans le code :** `api/src/middleware/rate-limit.middleware.ts` applique `generalLimiter` (**100 requêtes / 15 minutes**, monté sur `/api/v1/`) à tout le trafic API, **y compris `/api/v1/health`**. Une sonde HTTP répétée peut donc épuiser le quota, renvoyer `429` et faire redémarrer le service en boucle.
+
+Par conséquent, `render.yaml` **ne renseigne pas `healthCheckPath` pour l'instant** : Render utilise sa sonde TCP par défaut. Le `HEALTHCHECK` défini dans `api/Dockerfile` doit lui aussi rester **désactivé / simplement ignoré** jusqu'à ce que l'API Lead exclue `/api/v1/health` de `generalLimiter`. Ne pas activer de sonde HTTP « pour voir » : ce serait le moyen le plus sûr de provoquer des redémarrages en boucle. La décision de retirer définitivement le `HEALTHCHECK` du Dockerfile sera prise plus tard (hors périmètre de ce guide).
 
 ### 4.4 Contrainte du plan gratuit
 
-Le plan Free de Render **met le service en veille après inactivité**. Au premier appel suivant une période de repos, le réveil prend quelques dizaines de secondes et les premières requêtes peuvent échouer ou être lentes.
+Le plan Free de Render **met le service en veille après inactivité**. Au premier appel suivant une période de repos, le réveil prend quelques dizaines de secondes et les premières requêtes peuvent échouer ou être lentes. Le démarrage se faisant ici **en conteneur**, le réveil peut être encore plus long au tout premier déploiement et après chaque mise à jour : Render doit récupérer/construire la nouvelle image avant de lancer le conteneur.
 
 Avant la démo : réveiller l'API volontairement 2 à 3 minutes à l'avance avec :
 
@@ -181,6 +203,8 @@ Ces URLs alimentent `CORS_ORIGIN` (section 4.2) et le tableau de la section 6.
 ## 6. Valeurs à renvoyer par Ramatou
 
 À copier-coller dans un message à l'équipe, **en remplaçant chaque occurrence de `[À RENSEIGNER PAR RAMATOU]`** par la valeur réelle. Les noms déjà renseignés (`evalio`, `evalio`, `evalio-api`) sont des conventions du dépôt, pas des secrets.
+
+Rappel : Render déploie l'API via `render.yaml` en **runtime Docker** (§4.1). Il n'y a donc **aucun Build Command ni Start Command** à transmettre — ils sont définis dans le Dockerfile ; ne pas en inventer.
 
 ```text
 --- EVALIO - VALEURS DE DEPLOIEMENT (confidentiel) ---
@@ -227,9 +251,9 @@ flutter build apk --release --dart-define=API_URL=https://<URL_API_RENDER>/api/v
 
 - [ ] `curl` renvoie bien `200` et `{"data":{"status":"ok"}}` (attendre ~30-60 s si Render sort de veille).
 - [ ] Le health check n'est pas compté par le limiteur global : pas de `429` ni de redémarrage en boucle sur Render (voir 4.3 et section 8).
-- [ ] Les logs Render contiennent `MongoDB Connected` et `Database: evalio`.
+- [ ] Image Docker buildée en CI (cible `runtime`) et service Render démarré en runtime docker : les logs contiennent `API running on port <PORT> (production)`, `MongoDB Connected` et `Database: evalio`.
 - [ ] Build Vercel terminé sans erreur ; la page s'ouvre en HTTPS et les liens/visuels se chargent.
-- [ ] CI GitHub verte sur `main` : le push sur `main` déclenche `.github/workflows/ci.yml` (`api` : `npm ci`, typecheck, lint, tests ; `secrets` : gitleaks ; `app` si des fichiers `app/**` ont changé). Le job `required` doit être au vert. Le job `release` ne s'active que sur un tag `v*.*.*` pointant vers `main`.
+- [ ] CI GitHub verte sur `main` : le push sur `main` déclenche `.github/workflows/ci.yml` (`api` : `npm ci`, typecheck, lint, tests ; `docker` : validation de `docker compose config` et build de la cible `runtime` de `api/Dockerfile` — job ajouté en parallèle à la mise à jour de ce guide ; `secrets` : gitleaks ; `app` si des fichiers `app/**` ont changé). Le job `required`, qui inclut le job `docker`, doit être au vert. Le job `release` ne s'active que sur un tag `v*.*.*` pointant vers `main`.
 - [ ] Test de connexion depuis l'app installée sur un vrai téléphone Android avec le build `--dart-define=API_URL=https://<URL_API_RENDER>/api/v1` généré ci-dessus ; vérifier le retour de `POST /api/v1/auth/login` et une route protégée (`GET /api/v1/me`).
 - [ ] Aucun secret visible dans le dépôt : `git status` propre, et le scan gitleaks est vert.
 - [ ] API réveillée juste avant la démonstration (section 4.4).
@@ -244,8 +268,9 @@ flutter build apk --release --dart-define=API_URL=https://<URL_API_RENDER>/api/v
 | Première requête lente, `503`/timeout, puis tout remarche | Render Free en veille | Attendre 30-60 s et relancer le `curl` de la section 7 ; réveiller avant la démo. |
 | `MongoServerSelectionError`, connexion qui expire, `not authorized` | IP non autorisée ou identifiants erronés | Vérifier l'entrée `0.0.0.0/0` dans Atlas Network Access, puis l'utilisateur `evalio` et le mot de passe (encodé en URL) dans `MONGODB_URI`. |
 | `Transaction numbers are only allowed on a replica set member or mongos` | Cluster non-replica set | Confirmer que le cluster Atlas est bien M0 / replica set ; ne pas utiliser un MongoDB standalone. |
-| `JWT_ACCESS_SECRET: must be at least 32 characters` | Secret trop court | Régénérer avec `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` et redéployer. Rappel : `loadEnv()` n'est pas encore appelé au démarrage, donc l'absence de cette erreur ne prouve pas que le secret est conforme. |
+| `JWT_ACCESS_SECRET: must be at least 32 characters` | Secret trop court | Régénérer avec `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` et redéployer. `loadEnv()` est appelé au lancement dans `api/src/server.ts` : cette erreur est donc **réellement levée au démarrage** ; sa présence prouve que le secret est trop court, son absence que le secret est conforme. |
 | `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, `CERT_HAS_EXPIRED`, écran blanc sur le téléphone | TLS / horloge / HTTP clair | Utiliser exclusivement `https://` ; vérifier la date et l'heure du téléphone ; ne jamais tester en `http://` sur un build release Android (cleartext bloqué). |
 | `Invalid environment: MONGODB_URI: must be a MongoDB URI` | Chaîne mal formée | elle doit commencer par `mongodb://` ou `mongodb+srv://` ; vérifier le remplacement de `<MOT_DE_PASSE_GENERE>` et l'absence d'espaces. |
-| `Cannot find module dist/server.js` / build Render rouge | Build command incorrect | Utiliser exactement `npm ci && npm run build`, avec `Root Directory = api` et Node 24 (`.nvmrc`). |
+| `exec format error` / conteneur qui ne démarre pas sur Render | Image construite pour une architecture incompatible, ou mauvais contexte de build | Vérifier que l'image cible `linux/amd64` (architecture de Render) et que `render.yaml` porte `dockerfilePath: ./api/Dockerfile` avec `dockerContext: ./api`. Reconstruire localement la cible `runtime` avec `docker build --target runtime ./api` pour reproduire l'erreur. |
+| `getaddrinfo EAI_AGAIN mongo` | URI du `docker-compose.yml` utilisée hors du réseau Docker | Le nom d'hôte `mongo` n'existe que dans le réseau Docker. Sans conteneur, utiliser `mongodb://127.0.0.1:27017/evalio` (en replica set) ou l'URI Atlas `mongodb+srv://...` ; ne jamais recopier `mongodb://mongo:27017/evalio?replicaSet=rs0` dans un `.env` lu hors Docker. |
 | `429` sur `/api/v1/health`, service qui redémarre en boucle | La sonde Render est comptée par le limiteur global (100 req / 15 min sur `/api/v1/`) | Exclure `/api/v1/health` de `generalLimiter` dans `api/src/middleware/rate-limit.middleware.ts`, ou retirer le *Health Check Path* et revenir à la sonde TCP par défaut. |
