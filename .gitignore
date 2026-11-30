@@ -9,6 +9,7 @@ coverage/
 # Environment & secrets
 .env
 .env.*
+api/env
 !.env.example
 !.env.docker.example
 *.pem
