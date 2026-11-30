@@ -7,6 +7,9 @@ import { AppError } from '../core/errors.js';
 import { Course } from '../modules/courses/courses.model.js';
 import {
   getAttempt,
+  getAttemptResult,
+  recordAttemptExit,
+  recordAttemptHeartbeat,
   saveAnswerToAttempt,
   startAttempt,
   submitAttempt,
@@ -147,6 +150,61 @@ router.post('/attempts/:attemptId/submit', authenticate, async (req: AuthRequest
         exitCount: attempt.exitCount,
         score: attempt.score,
         maxScore: attempt.maxScore,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Résultat d'une tentative (Self si released, ou Own) ---
+router.get('/attempts/:attemptId/result', authenticate, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const data = await getAttemptResult({
+      attemptId: String(req.params.attemptId),
+      userId: req.user!._id,
+      role: req.user!.role,
+    });
+    res.json({ data });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Sortie d'écran (focus guard, idempotent par clientEventId) ---
+router.post('/attempts/:attemptId/exits', authenticate, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const attempt = await recordAttemptExit({
+      attemptId: String(req.params.attemptId),
+      studentId: req.user!._id,
+      clientEventId: String(req.body.clientEventId ?? ''),
+      durationMs: typeof req.body.durationMs === 'number' ? req.body.durationMs : undefined,
+    });
+    res.json({
+      data: {
+        id: attempt._id,
+        status: attempt.status,
+        exitCount: attempt.exitCount,
+        ejected: attempt.endReason === 'ejected',
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --- Heartbeat de tentative ---
+router.post('/attempts/:attemptId/heartbeat', authenticate, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const attempt = await recordAttemptHeartbeat({
+      attemptId: String(req.params.attemptId),
+      studentId: req.user!._id,
+    });
+    res.json({
+      data: {
+        id: attempt._id,
+        status: attempt.status,
+        lastHeartbeatAt: attempt.lastHeartbeatAt ?? null,
       },
     });
   } catch (error) {

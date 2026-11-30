@@ -338,3 +338,133 @@ export async function getAttempt(input: { attemptId: string; userId: string; rol
 
   throw new AppError(403, 'FORBIDDEN', 'You are not allowed to access this attempt');
 }
+
+/**
+ * Résultat d'une tentative (Self si quiz released, ou Own enseignant/admin).
+ * FR-RES-01 : l'étudiant n'accède au résultat qu'après publication.
+ */
+export async function getAttemptResult(input: {
+  attemptId: string;
+  userId: string;
+  role: string;
+}): Promise<Record<string, unknown>> {
+  const attempt = await Attempt.findById(input.attemptId);
+  if (!attempt) {
+    throw new AppError(404, 'NOT_FOUND', 'Attempt not found');
+  }
+
+  const isOwner = String(attempt.studentId) === input.userId;
+  const isTeacherRole = ['teacher', 'admin', 'super_admin'].includes(input.role);
+
+  if (!isOwner && !isTeacherRole) {
+    throw new AppError(403, 'FORBIDDEN', 'You are not allowed to access this attempt result');
+  }
+
+  if (isOwner && !isTeacherRole) {
+    const quiz = await Quiz.findById(attempt.quizId).select('status').lean();
+    if (!quiz || quiz.status !== 'released') {
+      throw new AppError(403, 'NOT_RELEASED', 'Result is not released yet');
+    }
+  }
+
+  if (isTeacherRole && !isOwner) {
+    const quiz = await Quiz.findById(attempt.quizId).select('courseId').lean();
+    if (!quiz) {
+      throw new AppError(404, 'NOT_FOUND', 'Quiz not found');
+    }
+    await assertCourseOwner(quiz.courseId.toString(), input.userId);
+  }
+
+  return {
+    id: attempt._id.toString(),
+    status: attempt.status,
+    endReason: attempt.endReason ?? null,
+    endedAt: attempt.endedAt ? new Date(attempt.endedAt).toISOString() : null,
+    score: attempt.score ?? 0,
+    maxScore: attempt.maxScore ?? 0,
+    answers: (attempt.answers ?? []).map((a) => ({
+      questionId: String(a.questionId),
+      selectedOptionIds: (a.selectedOptionIds ?? []).map((id) => String(id)),
+      text: a.text,
+      awarded: a.awarded,
+      comment: a.comment,
+    })),
+  };
+}
+
+/**
+ * Journalise une sortie d'écran (FR-FOC). Idempotent par clientEventId.
+ */
+export async function recordAttemptExit(input: {
+  attemptId: string;
+  studentId: string;
+  clientEventId: string;
+  durationMs?: number;
+}): Promise<IAttempt> {
+  const attempt = await Attempt.findById(input.attemptId);
+  if (!attempt) {
+    throw new AppError(404, 'NOT_FOUND', 'Attempt not found');
+  }
+  if (String(attempt.studentId) !== input.studentId) {
+    throw new AppError(403, 'FORBIDDEN', 'You are not allowed to record an exit on this attempt');
+  }
+  if (attempt.status !== 'in_progress') {
+    throw new AppError(409, 'ATTEMPT_ENDED', 'This attempt is no longer in progress');
+  }
+
+  const exits = attempt.exits ?? [];
+  const exists = exits.some((e) => String(e.clientEventId) === input.clientEventId);
+  if (!exists) {
+    exits.push({
+      clientEventId: new Types.ObjectId(input.clientEventId),
+      leftAt: new Date(),
+      durationMs: Math.max(0, input.durationMs ?? 0),
+      receivedAt: new Date(),
+    });
+    if (exits.length > 100) {
+      attempt.exits = exits.slice(-100);
+    } else {
+      attempt.exits = exits;
+    }
+    attempt.exitCount = (attempt.exitCount ?? 0) + 1;
+
+    const quiz = await Quiz.findById(attempt.quizId).select('settings.focus.maxExits').lean();
+    const maxExits = quiz?.settings?.focus?.maxExits ?? 3;
+    if ((attempt.exitCount ?? 0) >= maxExits) {
+      attempt.endReason = 'ejected';
+    }
+  }
+
+  await attempt.save();
+  return attempt;
+}
+
+/**
+ * Heartbeat de tentative (FR-FOC) : met à jour lastHeartbeatAt.
+ */
+export async function recordAttemptHeartbeat(input: {
+  attemptId: string;
+  studentId: string;
+}): Promise<IAttempt> {
+  const attempt = await Attempt.findById(input.attemptId);
+  if (!attempt) {
+    throw new AppError(404, 'NOT_FOUND', 'Attempt not found');
+  }
+  if (String(attempt.studentId) !== input.studentId) {
+    throw new AppError(403, 'FORBIDDEN', 'You are not allowed to send heartbeat for this attempt');
+  }
+  if (attempt.status !== 'in_progress') {
+    throw new AppError(409, 'ATTEMPT_ENDED', 'This attempt is no longer in progress');
+  }
+
+  attempt.lastHeartbeatAt = new Date();
+
+  if (attempt.deadline && Date.now() > new Date(attempt.deadline).getTime()) {
+    attempt.endReason = 'timeout';
+    attempt.status = 'submitted';
+    attempt.endedAt = new Date();
+  }
+
+  await attempt.save();
+  return attempt;
+}
