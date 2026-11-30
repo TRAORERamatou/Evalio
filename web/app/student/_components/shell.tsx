@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { clearSession, storedToken, USER_ROLE_KEY } from "../../../lib/api";
+import { clearSession, hasRole, storedRole, storedToken } from "../../../lib/auth";
 import { DEMO_NOTICE, isStudentDemoMode, leaveStudentDemoMode } from "../../../lib/student";
 import { StAvatar, StBadge, StIcon, type StIconName } from "./ui";
 
@@ -63,8 +63,8 @@ export function StudentShell({ children }: { children: ReactNode }) {
       return;
     }
     const token = storedToken();
-    const role = window.localStorage.getItem(USER_ROLE_KEY);
-    if (token !== null && role === "student") {
+    const role = storedRole();
+    if (token !== null && hasRole(role, "student")) {
       setSession("ready");
       return;
     }

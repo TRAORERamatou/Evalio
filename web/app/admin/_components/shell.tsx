@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { USER_ROLE_KEY, clearSession, storedToken } from "../../../lib/api";
+import { clearSession, hasRole, storedRole, storedToken } from "../../../lib/auth";
 import { AdAvatar, AdBadge, AdIcon, type AdIconName } from "./ui";
 
 interface NavItem {
@@ -69,13 +69,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
     const demoMode = requested || persisted;
     if (requested) window.sessionStorage.setItem("evalio.admin.demo", "1");
     const token = storedToken();
-    const role = window.localStorage.getItem(USER_ROLE_KEY);
+    const role = storedRole();
     if (demoMode) {
       setDemo(true);
       setSession("ready");
       return;
     }
-    if (token !== null && role === "admin") {
+    if (token !== null && hasRole(role, "admin")) {
       setSession("ready");
       return;
     }

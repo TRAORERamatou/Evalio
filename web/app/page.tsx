@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = {
   title: "Evalio — L'app étudiante pour vos évaluations en classe",
   description:
-    "Téléchargez l'app étudiante Evalio (APK v1.0.0) : timing serveur, focus protégé, grading et résultats tracés. Espace enseignant sur le web.",
+    "Téléchargez l'app étudiante Evalio (APK v1.0.0) : timing serveur, focus protégé, grading et résultats tracés. Portail web pour les quatre rôles.",
 };
 
 /* L'APK est servi depuis public/downloads/ (fichier déposé par l'équipe projet). */
@@ -157,7 +157,7 @@ const roles = [
     title: "Enseignant",
     badge: "PWA",
     text: "Crée des quiz, gère les tentatives, corrige les réponses écrites, délibère et publie les résultats.",
-    action: { label: "Ouvrir l'espace", href: "/teachers" },
+    action: { label: "Se connecter", href: "/login" },
   },
   {
     icon: "users" as const,
@@ -235,8 +235,8 @@ export default function Home() {
             <a href="#roles">Rôles</a>
             <a href="#apercu">Aperçu</a>
           </nav>
-          <a className="btn btn--secondary btn--sm header-cta" href="/teachers">
-            Espace enseignant
+          <a className="btn btn--secondary btn--sm header-cta" href="/login">
+            Se connecter
           </a>
         </div>
       </header>
@@ -258,9 +258,9 @@ export default function Home() {
                 <Icon name="download" />
                 Télécharger l'app étudiante (.apk)
               </a>
-              <a className="btn btn--secondary" href="/teachers">
+              <a className="btn btn--secondary" href="/login">
                 <Icon name="arrow-right" />
-                Espace enseignant
+                Accéder au portail web
               </a>
             </div>
             <p className="hero__note">
@@ -482,7 +482,8 @@ export default function Home() {
             <a href="#roles">Rôles</a>
             <a href="#apercu">Aperçu</a>
             <a href="#telecharger">Télécharger l'app</a>
-            <a href="/teachers">Espace enseignant</a>
+            <a href="/login">Se connecter</a>
+            <a href="/register">Créer un compte étudiant</a>
           </nav>
         </div>
         <div className="container footer__bottom">

@@ -1,7 +1,8 @@
-# PWA Evalio — landing et espace enseignant
+# Web Evalio — landing, portail et espaces par rôle
 
 Next.js App Router + TypeScript. La landing (`app/page.tsx`) reste statique ;
-l'espace enseignant (`app/teachers/`) consomme l'API REST.
+le portail (`app/login`, `app/register`, `app/invitation`) et les quatre
+espaces (`/student`, `/teachers`, `/admin`, `/super-admin`) consomment l'API REST.
 
 ## Configuration
 
@@ -21,12 +22,24 @@ La variable est publique par construction (`NEXT_PUBLIC_`) : elle contient une
 URL, jamais un secret. En HTTPS, l'URL API doit aussi être en HTTPS sinon le
 navigateur bloque la requête (contenu mixte).
 
-## Connexion
+## Portail d'authentification
 
-`/login` appelle `POST /auth/login` et accepte uniquement les rôles
-`teacher`, `admin` et `super_admin`. Le token d'accès est conservé dans
-`localStorage` (`evalio.accessToken`) et ajouté comme `Authorization: Bearer`
-à chaque appel via `lib/api.ts`. Aucun token n'est exposé au serveur Next.js.
+Un seul portail, quatre rôles :
+
+- `/login` : connexion commune (SH-02), redirection via `lib/auth.ts` vers
+  `/student`, `/teachers`, `/admin` ou `/super-admin` selon `data.user.role` ;
+- `/register` : inscription étudiante (SH-03), `POST /auth/register` puis
+  connexion automatique et entrée dans `/student` ;
+- `/invitation` : activation des comptes enseignant/administrateur (SH-04) ;
+  le bouton affiche un dialogue « à venir » tant que `POST /invitations/accept`
+  n'existe pas côté API.
+
+Les écrans réels vivent dans `app/auth/` ; `/login`, `/register` et
+`/invitation` les réexportent pour conserver les URL publiques. Le token
+d'accès reste dans `localStorage` (`evalio.accessToken`) et est ajouté comme
+`Authorization: Bearer` à chaque appel via `lib/api.ts`. Aucun token n'est
+exposé au serveur Next.js. Les rôles et la session sont centralisés dans
+`lib/auth.ts` (`roleDestination`, `hasRole`, `storeSession`, `clearSession`).
 
 ## Pages enseignant
 
