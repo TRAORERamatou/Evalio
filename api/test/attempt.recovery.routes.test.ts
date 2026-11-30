@@ -28,11 +28,11 @@ function authToken(userId: string, role = 'student'): string {
 describe('Routes tentative — result, exits, heartbeat (récupération PR #34)', () => {
   const app = createTestApp();
   const ownerId = new Types.ObjectId();
-  const otherId = new Types.ObjectId();
   const attemptId = new Types.ObjectId();
   const quizId = new Types.ObjectId();
   const save = vi.fn().mockResolvedValue(undefined);
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const fakeAttempt: any = {
     _id: attemptId,
     quizId,
