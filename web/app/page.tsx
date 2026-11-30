@@ -9,7 +9,8 @@ export const metadata: Metadata = {
 };
 
 /* L'APK est servi depuis public/downloads/ (fichier déposé par l'équipe projet). */
-const APK_URL = "/downloads/evalio.apk";
+const APK_URL =
+  "https://github.com/TRAORERamatou/Evalio/releases/download/v1.0.0/evalio-v1.0.0.apk";
 
 /* Icônes SVG inline : aucune dépendance, aucun emoji. */
 type IconName =
