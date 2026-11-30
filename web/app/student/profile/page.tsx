@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { clearSession } from "../../../lib/api";
+import { clearSession } from "../../../lib/auth";
 import {
   DEMO_PROFILE,
   leaveStudentDemoMode,

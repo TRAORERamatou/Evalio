@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { USER_ROLE_KEY, clearSession, storedToken } from "../../../lib/api";
+import { clearSession, hasRole, storedRole, storedToken } from "../../../lib/auth";
 
 type SessionState =
   | { kind: "checking" }
@@ -19,10 +19,15 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       setSession({ kind: "missing" });
       return;
     }
-    setSession({
-      kind: "ready",
-      role: window.localStorage.getItem(USER_ROLE_KEY) ?? "teacher",
-    });
+    // Compatibilité avec les sessions créées avant le portail : le rôle
+    // manquant est interprété comme `teacher`, comme précédemment.
+    const role = storedRole() ?? "teacher";
+    if (!hasRole(role, "teacher")) {
+      clearSession();
+      setSession({ kind: "missing" });
+      return;
+    }
+    setSession({ kind: "ready", role });
   }, []);
 
   if (session.kind === "checking") {

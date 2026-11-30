@@ -79,6 +79,13 @@ export interface LoginResponse {
   user: UserSummary & { role: string };
 }
 
+/** `POST /auth/register` crée toujours un étudiant et renvoie déjà un token. */
+export interface RegisterResponse {
+  accessToken?: string;
+  token?: string;
+  user: UserSummary & { role: string };
+}
+
 export function objectIdOf(value: { id?: string; _id?: string } | undefined): string {
   if (!value) return "";
   return value.id ?? value._id ?? "";

@@ -1,13 +1,22 @@
 /**
- * Client API minimal pour l'espace enseignant.
+ * Client API minimal pour le portail et les espaces web Evalio.
  *
  * La PWA est un client public : la base API est lue depuis NEXT_PUBLIC_API_URL
  * (voir web/.env.example et web/README.md). Le token d'accès reste dans
  * localStorage côté navigateur ; il n'est jamais envoyé au serveur Next.js.
  */
 
-export const ACCESS_TOKEN_KEY = "evalio.accessToken";
-export const USER_ROLE_KEY = "evalio.userRole";
+/* La session et les rôles sont centralisés dans lib/auth.ts. Les réexports
+   ci-dessous gardent les imports existants des espaces web valides. */
+import { ACCESS_TOKEN_KEY } from "./auth";
+
+export {
+  ACCESS_TOKEN_KEY,
+  USER_ROLE_KEY,
+  clearSession,
+  storedToken,
+  storeSession,
+} from "./auth";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -97,21 +106,6 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     return (payload as { data: T }).data;
   }
   return payload as T;
-}
-
-export function storeSession(token: string, role: string): void {
-  window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
-  window.localStorage.setItem(USER_ROLE_KEY, role);
-}
-
-export function clearSession(): void {
-  window.localStorage.removeItem(ACCESS_TOKEN_KEY);
-  window.localStorage.removeItem(USER_ROLE_KEY);
-}
-
-export function storedToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
 export function errorMessage(error: unknown): string {
