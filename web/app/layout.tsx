@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+/* L'URL publique peut être fournie par l'environnement ; sinon on reste sur
+   localhost pour que les URLs OpenGraph relatives restent valides en local. */
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "Evalio — Quizzes et évaluations pour votre classe",
+  metadataBase: new URL(siteUrl),
+  title: "Evalio — L'app étudiante pour vos évaluations en classe",
   description:
-    "Evalio : quizzes et évaluations adaptés aux classes. Détection de focus, timing serveur, grading et résultats tracés.",
+    "Téléchargez l'app étudiante Evalio (APK v1.0.0) : timing serveur, focus protégé, grading et résultats tracés. Espace enseignant sur le web.",
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -15,9 +20,17 @@ export const metadata: Metadata = {
     apple: "/favicon-256.png",
   },
   openGraph: {
-    title: "Evalio — Quizzes et évaluations pour votre classe",
-    description: "Quizzes et évaluations adaptés aux classes.",
+    type: "website",
+    locale: "fr_FR",
+    url: "/",
+    siteName: "Evalio",
+    title: "Evalio — L'app étudiante pour vos évaluations en classe",
+    description:
+      "Timing serveur, focus protégé et résultats tracés : téléchargez l'APK étudiant Evalio.",
     images: ["/og-image.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
   },
 };
 
