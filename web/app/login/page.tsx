@@ -28,7 +28,8 @@ export default function LoginPage() {
         return;
       }
       storeSession(data.accessToken ?? data.token ?? "", data.user.role);
-      router.push("/teachers");
+      // Le super-admin dispose de sa propre console ; les autres rôles gardent l'espace enseignant.
+      router.push(data.user.role === "super_admin" ? "/super-admin" : "/teachers");
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
