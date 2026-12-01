@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import { ThemeToggle } from "../../_components/ThemeToggle";
 import { clearSession, hasRole, storedRole, storedToken } from "../../../lib/auth";
 
 type SessionState =
@@ -96,6 +97,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
               onConfirm={() => { clearSession(); setSession({ kind: "missing" }); setConfirmLogout(false); }}
               onCancel={() => setConfirmLogout(false)}
             />
+            <ThemeToggle />
             <span className="teacher-badge">{session.role}</span>
           </nav>
         </div>

@@ -866,3 +866,23 @@ summary:focus-visible,
 .ui-toast--success { border-color: color-mix(in srgb, var(--color-success) 35%, var(--color-outline)); }
 .ui-toast--error { border-color: color-mix(in srgb, var(--color-error) 35%, var(--color-outline)); }
 .ui-toast--info { border-color: color-mix(in srgb, var(--color-info) 35%, var(--color-outline)); }
+
+/* ==========================================================================
+   Responsive polish (Vague 1) — tables, grilles, formulaires
+   ========================================================================== */
+.ui-table-wrap, .table-wrap, [class*="table-wrap"] { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { max-width: 100%; }
+@media (max-width: 899px) {
+  .ad-main, .st-main, .sa-main { padding: 16px; }
+  .ad-page-head, .st-page-head, .sa-page-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .ad-page-head__actions, .st-page-head__actions, .sa-page-head__actions { width: 100%; flex-wrap: wrap; }
+  .ad-grid, .st-grid, .sa-grid, [class*="__grid"] { grid-template-columns: 1fr !important; }
+  .ad-form-row, .st-form-row, .sa-form-row, [class*="form-row"] { grid-template-columns: 1fr !important; }
+  .ad-toolbar, .st-toolbar, .sa-toolbar { flex-direction: column; align-items: stretch; }
+  .ad-toolbar input, .ad-toolbar select, .st-toolbar input, .st-toolbar select, .sa-toolbar input, .sa-toolbar select { width: 100%; }
+}
+@media (max-width: 600px) {
+  .ui-dialog { padding: 18px; }
+  .ui-dialog__actions { flex-direction: column-reverse; }
+  .ui-dialog__actions .ui-btn { width: 100%; }
+}
