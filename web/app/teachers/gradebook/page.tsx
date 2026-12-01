@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import {
   DEFAULT_GRADEBOOK,
   demoGradebook,
@@ -28,6 +29,7 @@ export default function GradebookPage() {
   const [newName, setNewName] = useState("");
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setFeedback(null);
@@ -195,7 +197,7 @@ export default function GradebookPage() {
                     <button
                       className="te-icon-button"
                       type="button"
-                      onClick={() => remove(item.id)}
+                      onClick={() => setPendingDelete(item.id)}
                       aria-label={`Supprimer ${item.name}`}
                     >
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
