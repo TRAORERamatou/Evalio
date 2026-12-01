@@ -69,6 +69,21 @@ export function UserSettingsPanel({ role }: Props) {
         {role === "admin" || role === "super_admin" ? <p className="ui-settings__hint">Les notifications critiques de sécurité et d’administration restent actives.</p> : null}
       </section>
 
+      {role === "admin" ? (
+        <section className="ui-settings__section">
+          <h2>Langue par défaut de l’établissement</h2>
+          <p className="ui-settings__hint">Cette langue sera la valeur par défaut pour les comptes affiliés à l’établissement. Chaque utilisateur pourra la modifier ensuite dans ses paramètres.</p>
+          <label className="ui-field">
+            <span>Langue par défaut</span>
+            <select defaultValue="fr" aria-label="Langue par défaut de l’établissement">
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <p className="ui-settings__hint">Branchement API à prévoir : <code>PATCH /api/v1/admin/school/settings</code> (champ <code>defaultLanguage</code>).</p>
+        </section>
+      ) : null}
+
       <div className="ui-settings__actions">
         <button type="button" className="ui-btn ui-btn--primary" onClick={() => void save()} disabled={saving}>
           {saving ? "Enregistrement..." : "Enregistrer les paramètres"}
