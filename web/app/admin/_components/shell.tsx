@@ -62,6 +62,7 @@ export function adminHref(path: string, demo: boolean): string {
 export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const [session, setSession] = useState<SessionState>("checking");
   const [demo, setDemo] = useState(false);
@@ -130,6 +131,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         key={item.href}
         href={adminHref(item.href, demo)}
         className={`ad-nav-item ${active ? "ad-nav-item--active" : ""} ${extraClass}`.trim()}
+        onClick={() => setMobileOpen(false)}
         aria-current={active ? "page" : undefined}
       >
         <AdIcon name={item.icon} size={19} />
@@ -142,7 +144,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={`ad-shell ${demo ? "ad-shell--demo" : ""}`.trim()}>
-      <aside className="ad-sidebar" aria-label="Navigation administrateur">
+      <aside className={`ad-sidebar ${mobileOpen ? "ad-sidebar--open" : ""}`.trim()} aria-label="Navigation administrateur">
         <div className="ad-sidebar__brand">
           <BrandLogo className="ad-brand__logo" width={140} height={44} />
           <span className="ad-brand__role">ADMIN</span>
@@ -164,9 +166,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
+      {mobileOpen ? <button type="button" className="ad-mobile-overlay" aria-label="Fermer le menu" onClick={() => setMobileOpen(false)} /> : null}
       <div className="ad-content">
         <header className="ad-topbar">
           <div className="ad-topbar__brand">
+            <button type="button" className="ad-mobile-menu" aria-label="Ouvrir le menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(v=>!v)}><AdIcon name="menu" size={20} /></button>
             <BrandLogo className="ad-topbar__logo" width={120} height={38} />
             <span className="ad-topbar__role">ADMIN</span>
           </div>

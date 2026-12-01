@@ -19,6 +19,7 @@ export type StIconName =
   | "check"
   | "checkCircle"
   | "close"
+  | "menu"
   | "minus"
   | "alert"
   | "info"
@@ -91,6 +92,8 @@ export function StIcon({
       return <svg {...common}><path d="m5 12 4 4L19 6" /></svg>;
     case "checkCircle":
       return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></svg>;
+    case "menu":
+      return <svg {...common}><path d="M4 7h16M4 12h16M4 17h16" /></svg>;
     case "close":
       return <svg {...common}><path d="M6 6l12 12M18 6 6 18" /></svg>;
     case "minus":

@@ -49,6 +49,7 @@ type SessionState = "checking" | "denied" | "ready";
 export function SuperAdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const [session, setSession] = useState<SessionState>("checking");
   const [demo, setDemo] = useState(false);
@@ -116,6 +117,7 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
         key={item.href}
         href={demo ? `${item.href}?demo=1` : item.href}
         className={`sa-nav-item ${active ? "sa-nav-item--active" : ""} ${extraClass}`.trim()}
+        onClick={() => setMobileOpen(false)}
         aria-current={active ? "page" : undefined}
       >
         <SaIcon name={item.icon} size={19} />
@@ -139,7 +141,7 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={`sa-shell ${demo ? "sa-shell--demo" : ""}`.trim()}>
-      <aside className="sa-sidebar" aria-label="Navigation super-administrateur">
+      <aside className={`sa-sidebar ${mobileOpen ? "sa-sidebar--open" : ""}`.trim()} aria-label="Navigation super-administrateur">
         <div className="sa-sidebar__brand">
           <BrandLogo className="sa-brand__logo" width={140} height={44} />
           <span className="sa-brand__role">SUPER ADMIN</span>
@@ -165,9 +167,11 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
+      {mobileOpen ? <button type="button" className="sa-mobile-overlay" aria-label="Fermer le menu" onClick={() => setMobileOpen(false)} /> : null}
       <div className="sa-content">
         <header className="sa-topbar">
           <div className="sa-topbar__context">
+            <button type="button" className="sa-mobile-menu" aria-label="Ouvrir le menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(v=>!v)}><SaIcon name="menu" size={20} /></button>
             <span className="sa-topbar__context-label">{contextLabel(pathname)}</span>
           </div>
           <div className="sa-topbar__right">

@@ -55,6 +55,7 @@ type SessionState = "checking" | "denied" | "ready";
 export function StudentShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const [session, setSession] = useState<SessionState>("checking");
   const [demo, setDemo] = useState(false);
@@ -120,6 +121,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
         key={item.href}
         href={demo ? `${item.href}?demo=1` : item.href}
         className={`st-nav-item ${active ? "st-nav-item--active" : ""} ${extraClass}`.trim()}
+        onClick={() => setMobileOpen(false)}
         aria-current={active ? "page" : undefined}
       >
         <StIcon name={item.icon} size={19} />
@@ -132,7 +134,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={`st-shell ${demo ? "st-shell--demo" : ""}`.trim()}>
-      <aside className="st-sidebar" aria-label="Navigation étudiante">
+      <aside className={`st-sidebar ${mobileOpen ? "st-sidebar--open" : ""}`.trim()} aria-label="Navigation étudiante">
         <div className="st-sidebar__brand">
           <BrandLogo className="st-brand__logo" width={140} height={44} />
           <span className="st-brand__role">ESPACE ÉTUDIANT</span>
@@ -154,9 +156,11 @@ export function StudentShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
+      {mobileOpen ? <button type="button" className="st-mobile-overlay" aria-label="Fermer le menu" onClick={() => setMobileOpen(false)} /> : null}
       <div className="st-content">
         <header className="st-topbar">
           <div className="st-topbar__left">
+            <button type="button" className="st-mobile-menu" aria-label="Ouvrir le menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(v=>!v)}><StIcon name="menu" size={20} /></button>
             <span className="st-topbar__context">{contextLabel(pathname)}</span>
           </div>
           <div className="st-topbar__right">
