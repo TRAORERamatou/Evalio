@@ -1973,11 +1973,15 @@
   .te-podium__stage { gap: var(--spacing-4); }
 }
 
-@media (prefers-color-scheme: dark) {
-  /* Les bandeaux d'accent deviennent clairs : le lime n'y est plus lisible. */
+:root[data-theme="dark"] /* Les bandeaux d'accent deviennent clairs : le lime n'y est plus lisible. */
   .te-banner__icon { background: var(--color-dark-surface); border: 1px solid var(--color-outline); color: var(--color-primary); }
-  .te-success-stat strong,
-  .te-podium__entry--leader .te-podium__points { color: var(--color-on-contrast-surface); }
+:root[data-theme="dark"] .te-success-stat strong,
+:root[data-theme="dark"] .te-podium__entry--leader .te-podium__points { color: var(--color-on-contrast-surface); }
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme]) /* Les bandeaux d'accent deviennent clairs : le lime n'y est plus lisible. */
+  .te-banner__icon { background: var(--color-dark-surface); border: 1px solid var(--color-outline); color: var(--color-primary); }
+:root:not([data-theme]) .te-success-stat strong,
+:root:not([data-theme]) .te-podium__entry--leader .te-podium__points { color: var(--color-on-contrast-surface); }
 }
 
 @media (prefers-reduced-motion: reduce) {

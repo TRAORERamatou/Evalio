@@ -381,14 +381,21 @@
   .auth-logo img { mix-blend-mode: multiply; }
 }
 
-@media (prefers-color-scheme: dark) {
-  .auth-logo {
+:root[data-theme="dark"] .auth-logo {
     padding: 6px var(--spacing-12);
     background: var(--color-surface);
     border-radius: var(--radius-button);
   }
-  .auth-card { box-shadow: none; }
-  .auth-input-wrap--valid { border-color: var(--color-primary); }
+:root[data-theme="dark"] .auth-card { box-shadow: none; }
+:root[data-theme="dark"] .auth-input-wrap--valid { border-color: var(--color-primary); }
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme]) .auth-logo {
+    padding: 6px var(--spacing-12);
+    background: var(--color-surface);
+    border-radius: var(--radius-button);
+  }
+:root:not([data-theme]) .auth-card { box-shadow: none; }
+:root:not([data-theme]) .auth-input-wrap--valid { border-color: var(--color-primary); }
 }
 
 @media (prefers-reduced-motion: reduce) {

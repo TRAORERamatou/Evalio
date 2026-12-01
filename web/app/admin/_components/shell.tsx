@@ -5,8 +5,11 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import { ThemeToggle } from "../../_components/ThemeToggle";
 import { clearSession, hasRole, storedRole, storedToken } from "../../../lib/auth";
 import { AdAvatar, AdBadge, AdIcon, type AdIconName } from "./ui";
+import { BrandLogo } from "../../_components/BrandLogo";
 
 interface NavItem {
   href: string;
@@ -58,6 +61,7 @@ export function adminHref(path: string, demo: boolean): string {
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const pathname = usePathname();
   const [session, setSession] = useState<SessionState>("checking");
   const [demo, setDemo] = useState(false);
@@ -102,7 +106,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return (
       <div className="ad-gate">
         <div className="ad-gate__card">
-          <img className="ad-gate__logo" src="/assets/logo-primary.png" alt="Evalio" />
+          <BrandLogo className="ad-gate__logo" width={180} height={56} priority />
           <AdBadge tone="dark">ADMIN</AdBadge>
           <h1>Espace établissement Evalio</h1>
           <p>
@@ -140,7 +144,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className={`ad-shell ${demo ? "ad-shell--demo" : ""}`.trim()}>
       <aside className="ad-sidebar" aria-label="Navigation administrateur">
         <div className="ad-sidebar__brand">
-          <img className="ad-brand__logo" src="/assets/logo-primary.png" alt="Evalio" />
+          <BrandLogo className="ad-brand__logo" width={140} height={44} />
           <span className="ad-brand__role">ADMIN</span>
         </div>
         <nav className="ad-sidebar__nav">{nav}</nav>
@@ -152,16 +156,18 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <span>{demo ? "Session de démonstration" : "Administration"}</span>
             </div>
           </div>
-          <button type="button" className="ad-sidebar__logout" onClick={logout} aria-label="Se déconnecter">
+          <div className="ad-sidebar__tools"><ThemeToggle /></div>
+          <button type="button" className="ad-sidebar__logout" onClick={() => setConfirmLogout(true)} aria-label="Se déconnecter">
             <AdIcon name="logout" size={18} />
           </button>
+          <ConfirmDialog open={confirmLogout} title="Se déconnecter ?" description="Votre session sera fermée sur cet appareil." confirmLabel="Déconnexion" danger onConfirm={logout} onCancel={() => setConfirmLogout(false)} />
         </div>
       </aside>
 
       <div className="ad-content">
         <header className="ad-topbar">
           <div className="ad-topbar__brand">
-            <img className="ad-topbar__logo" src="/assets/logo-primary.png" alt="Evalio" />
+            <BrandLogo className="ad-topbar__logo" width={120} height={38} />
             <span className="ad-topbar__role">ADMIN</span>
           </div>
           <span className="ad-topbar__context">{contextLabel(pathname)}</span>

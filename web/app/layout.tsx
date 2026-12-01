@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { ThemeProvider } from "./_components/ThemeProvider";
+import { ThemeScript } from "./_components/ThemeScript";
+import { ToastProvider } from "./_components/ToastProvider";
 
 /* L'URL publique peut être fournie par l'environnement ; sinon on reste sur
    localhost pour que les URLs OpenGraph relatives restent valides en local. */
@@ -40,8 +43,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr">
-      <body>{children}</body>
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
+      <body>
+        <ThemeProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

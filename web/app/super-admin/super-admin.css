@@ -780,16 +780,45 @@
   .sa-segmented__item { white-space: normal; }
 }
 
-@media (prefers-color-scheme: dark) {
-  .sa-brand__logo, .sa-gate__logo, .sa-verified-mark { filter: invert(1); }
-  .sa-school-hero { background: var(--color-primary-container); border-color: var(--color-primary-container); }
-  .sa-stat-tile__icon--soft { color: var(--color-primary); }
-  .sa-health-card__compliance, .sa-info-card__icon, .sa-fact-icon, .sa-config-row__icon--success, .sa-role-card__icon, .sa-role-card, .sa-security-row > svg { color: var(--color-primary); }
-  /* Le sceau reprend le vert clair du conteneur : le vert moyen disparaîtrait. */
+:root[data-theme="dark"] .sa-brand__logo,
+:root[data-theme="dark"] .sa-gate__logo,
+:root[data-theme="dark"] .sa-verified-mark { filter: invert(1); }
+:root[data-theme="dark"] .sa-school-hero { background: var(--color-primary-container); border-color: var(--color-primary-container); }
+:root[data-theme="dark"] .sa-stat-tile__icon--soft { color: var(--color-primary); }
+:root[data-theme="dark"] .sa-health-card__compliance,
+:root[data-theme="dark"] .sa-info-card__icon,
+:root[data-theme="dark"] .sa-fact-icon,
+:root[data-theme="dark"] .sa-config-row__icon--success,
+:root[data-theme="dark"] .sa-role-card__icon,
+:root[data-theme="dark"] .sa-role-card,
+:root[data-theme="dark"] .sa-security-row > svg { color: var(--color-primary); }
+:root[data-theme="dark"] /* Le sceau reprend le vert clair du conteneur : le vert moyen disparaîtrait. */
   .sa-audit-seal { color: var(--color-primary); }
-  /* Les panneaux d'accent deviennent clairs : les accents lime changent de support. */
-  .sa-hero .sa-eyebrow, .sa-total-banner .sa-eyebrow { color: var(--color-on-contrast-surface); }
-  .sa-hero__mark, .sa-total-banner__icon { background: var(--color-dark-surface); border: 1px solid var(--color-outline); color: var(--color-primary); }
+:root[data-theme="dark"] /* Les panneaux d'accent deviennent clairs : les accents lime changent de support. */
+  .sa-hero .sa-eyebrow,
+:root[data-theme="dark"] .sa-total-banner .sa-eyebrow { color: var(--color-on-contrast-surface); }
+:root[data-theme="dark"] .sa-hero__mark,
+:root[data-theme="dark"] .sa-total-banner__icon { background: var(--color-dark-surface); border: 1px solid var(--color-outline); color: var(--color-primary); }
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme]) .sa-brand__logo,
+:root:not([data-theme]) .sa-gate__logo,
+:root:not([data-theme]) .sa-verified-mark { filter: invert(1); }
+:root:not([data-theme]) .sa-school-hero { background: var(--color-primary-container); border-color: var(--color-primary-container); }
+:root:not([data-theme]) .sa-stat-tile__icon--soft { color: var(--color-primary); }
+:root:not([data-theme]) .sa-health-card__compliance,
+:root:not([data-theme]) .sa-info-card__icon,
+:root:not([data-theme]) .sa-fact-icon,
+:root:not([data-theme]) .sa-config-row__icon--success,
+:root:not([data-theme]) .sa-role-card__icon,
+:root:not([data-theme]) .sa-role-card,
+:root:not([data-theme]) .sa-security-row > svg { color: var(--color-primary); }
+:root:not([data-theme]) /* Le sceau reprend le vert clair du conteneur : le vert moyen disparaîtrait. */
+  .sa-audit-seal { color: var(--color-primary); }
+:root:not([data-theme]) /* Les panneaux d'accent deviennent clairs : les accents lime changent de support. */
+  .sa-hero .sa-eyebrow,
+:root:not([data-theme]) .sa-total-banner .sa-eyebrow { color: var(--color-on-contrast-surface); }
+:root:not([data-theme]) .sa-hero__mark,
+:root:not([data-theme]) .sa-total-banner__icon { background: var(--color-dark-surface); border: 1px solid var(--color-outline); color: var(--color-primary); }
 }
 
 @media (prefers-reduced-motion: reduce) {

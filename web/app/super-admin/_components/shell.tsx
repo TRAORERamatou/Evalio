@@ -5,8 +5,11 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import { ThemeToggle } from "../../_components/ThemeToggle";
 import { clearSession, hasRole, storedRole, storedToken } from "../../../lib/auth";
 import { SaAvatar, SaBadge, SaIcon, type IconName } from "./ui";
+import { BrandLogo } from "../../_components/BrandLogo";
 
 interface NavItem {
   href: string;
@@ -45,6 +48,7 @@ type SessionState = "checking" | "denied" | "ready";
 
 export function SuperAdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const pathname = usePathname();
   const [session, setSession] = useState<SessionState>("checking");
   const [demo, setDemo] = useState(false);
@@ -89,7 +93,7 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
     return (
       <div className="sa-gate">
         <div className="sa-gate__card">
-          <img className="sa-gate__logo" src="/assets/logo-primary.png" alt="Evalio" />
+          <BrandLogo className="sa-gate__logo" width={180} height={56} priority />
           <SaBadge tone="dark">SUPER ADMIN</SaBadge>
           <h1>Espace de supervision Evalio</h1>
           <p>
@@ -137,7 +141,7 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
     <div className={`sa-shell ${demo ? "sa-shell--demo" : ""}`.trim()}>
       <aside className="sa-sidebar" aria-label="Navigation super-administrateur">
         <div className="sa-sidebar__brand">
-          <img className="sa-brand__logo" src="/assets/logo-primary.png" alt="Evalio" />
+          <BrandLogo className="sa-brand__logo" width={140} height={44} />
           <span className="sa-brand__role">SUPER ADMIN</span>
         </div>
         <nav className="sa-sidebar__nav">
@@ -153,9 +157,11 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
               <span>{demo ? "Session de démonstration" : "Console plateforme"}</span>
             </div>
           </div>
-          <button type="button" className="sa-sidebar__logout" onClick={logout} aria-label="Se déconnecter">
+          <div className="sa-sidebar__tools"><ThemeToggle /></div>
+          <button type="button" className="sa-sidebar__logout" onClick={() => setConfirmLogout(true)} aria-label="Se déconnecter">
             <SaIcon name="logout" size={18} />
           </button>
+          <ConfirmDialog open={confirmLogout} title="Se déconnecter ?" description="Votre session sera fermée sur cet appareil." confirmLabel="Déconnexion" danger onConfirm={logout} onCancel={() => setConfirmLogout(false)} />
         </div>
       </aside>
 

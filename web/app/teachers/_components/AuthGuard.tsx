@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import { clearSession, hasRole, storedRole, storedToken } from "../../../lib/auth";
 
 type SessionState =
@@ -12,6 +13,7 @@ type SessionState =
 /** Garde légère : le token reste dans le navigateur, aucune session serveur. */
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<SessionState>({ kind: "checking" });
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
   useEffect(() => {
     const token = storedToken();
@@ -81,13 +83,19 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               className="teacher-button teacher-button--small"
-              onClick={() => {
-                clearSession();
-                setSession({ kind: "missing" });
-              }}
+              onClick={() => setConfirmLogout(true)}
             >
               Déconnexion
             </button>
+            <ConfirmDialog
+              open={confirmLogout}
+              title="Se déconnecter ?"
+              description="Votre session enseignant sera fermée sur cet appareil."
+              confirmLabel="Déconnexion"
+              danger
+              onConfirm={() => { clearSession(); setSession({ kind: "missing" }); setConfirmLogout(false); }}
+              onCancel={() => setConfirmLogout(false)}
+            />
             <span className="teacher-badge">{session.role}</span>
           </nav>
         </div>

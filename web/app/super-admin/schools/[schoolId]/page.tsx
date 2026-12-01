@@ -12,6 +12,7 @@ import {
   type SuperSchool,
 } from "../../../../lib/super-admin";
 import { useSuperResource } from "../../_components/useSuperResource";
+import { BrandLogo } from "../../../_components/BrandLogo";
 import {
   SaAvatar,
   SaBadge,
@@ -146,7 +147,7 @@ export default function SchoolDetailPage() {
             <span>{school.adminRole}</span>
             <span>{school.adminEmail}</span>
           </div>
-          <img className="sa-verified-mark" src="/assets/logo-checkmark.png" alt="Compte vérifié" />
+          <BrandLogo variant="checkmark" className="sa-verified-mark" width={20} height={20} />
         </div>
       </SaCard>
 

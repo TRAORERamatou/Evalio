@@ -809,9 +809,13 @@
   .st-question-actions__group .st-button { flex: 1; padding-inline: var(--spacing-8); }
 }
 
+:root[data-theme="dark"] /* Le panneau de résultat devient clair : les pastilles lime gardent un contour. */
+  .st-course-hero .st-button,
+:root[data-theme="dark"] .st-grade-pill { border-color: var(--color-on-contrast-surface); }
 @media (prefers-color-scheme: dark) {
-  /* Le panneau de résultat devient clair : les pastilles lime gardent un contour. */
-  .st-course-hero .st-button, .st-grade-pill { border-color: var(--color-on-contrast-surface); }
+:root:not([data-theme]) /* Le panneau de résultat devient clair : les pastilles lime gardent un contour. */
+  .st-course-hero .st-button,
+:root:not([data-theme]) .st-grade-pill { border-color: var(--color-on-contrast-surface); }
 }
 
 @media (prefers-reduced-motion: reduce) {

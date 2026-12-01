@@ -5,9 +5,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import { ThemeToggle } from "../../_components/ThemeToggle";
 import { clearSession, hasRole, storedRole, storedToken } from "../../../lib/auth";
 import { DEMO_NOTICE, isStudentDemoMode, leaveStudentDemoMode } from "../../../lib/student";
 import { StAvatar, StBadge, StIcon, type StIconName } from "./ui";
+import { BrandLogo } from "../../_components/BrandLogo";
 
 interface NavItem {
   href: string;
@@ -51,6 +54,7 @@ type SessionState = "checking" | "denied" | "ready";
 
 export function StudentShell({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const pathname = usePathname();
   const [session, setSession] = useState<SessionState>("checking");
   const [demo, setDemo] = useState(false);
@@ -91,7 +95,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
     return (
       <div className="st-gate">
         <div className="st-gate__card">
-          <img className="st-gate__logo" src="/assets/logo-primary.png" alt="Evalio" />
+          <BrandLogo className="st-gate__logo" width={180} height={56} priority />
           <StBadge tone="dark">ESPACE ÉTUDIANT</StBadge>
           <h1>Content de vous revoir</h1>
           <p>
@@ -130,7 +134,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
     <div className={`st-shell ${demo ? "st-shell--demo" : ""}`.trim()}>
       <aside className="st-sidebar" aria-label="Navigation étudiante">
         <div className="st-sidebar__brand">
-          <img className="st-brand__logo" src="/assets/logo-primary.png" alt="Evalio" />
+          <BrandLogo className="st-brand__logo" width={140} height={44} />
           <span className="st-brand__role">ESPACE ÉTUDIANT</span>
         </div>
         <nav className="st-sidebar__nav">{nav}</nav>
@@ -142,9 +146,11 @@ export function StudentShell({ children }: { children: ReactNode }) {
               <span>{demo ? "Session de démonstration" : "Étudiante · Lycée Demo"}</span>
             </div>
           </div>
-          <button type="button" className="st-icon-button" onClick={logout} aria-label="Se déconnecter">
+          <ThemeToggle />
+          <button type="button" className="st-icon-button" onClick={() => setConfirmLogout(true)} aria-label="Se déconnecter">
             <StIcon name="logout" size={18} />
           </button>
+          <ConfirmDialog open={confirmLogout} title="Se déconnecter ?" description="Votre session sera fermée sur cet appareil." confirmLabel="Déconnexion" danger onConfirm={logout} onCancel={() => setConfirmLogout(false)} />
         </div>
       </aside>
 
