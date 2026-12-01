@@ -47,8 +47,8 @@ services:
     environment:
       NODE_ENV: development
       ALLOW_SEED: "true"
-      MONGODB_URI: ${SEED_MONGODB_URI:?set SEED_MONGODB_URI in .env.seed}
-      SEED_PASSWORD: ${SEED_PASSWORD:?set SEED_PASSWORD in .env.seed}
+      MONGODB_URI: ${SEED_MONGODB_URI:-}
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
     command: ["npm", "run", "seed"]
     volumes:
       - ./api/src:/app/src
