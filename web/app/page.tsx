@@ -4,6 +4,7 @@ import { LandingScrollReveal } from "./_components/LandingScrollReveal";
 import { Icon } from "./_components/Icon";
 import { ScreenshotSlider } from "./_components/ScreenshotSlider";
 import type { Screenshot } from "./_components/ScreenshotSlider";
+import { BrandLogo } from "./_components/BrandLogo";
 
 export const metadata: Metadata = {
   title: "Evalio — L'app étudiante pour vos évaluations en classe",
@@ -137,13 +138,7 @@ export default function Home() {
       <header className="site-header">
         <div className="container site-header__inner">
           <a className="brand" href="#top" aria-label="Evalio — retour en haut de page">
-            <Image
-              src="/assets/logo-primary.png"
-              alt="Evalio"
-              width={168}
-              height={56}
-              priority
-            />
+            <BrandLogo width={168} height={56} priority />
           </a>
           <nav className="site-nav" aria-label="Navigation principale">
             <a href="#fonctionnalites">Fonctionnalités</a>
@@ -389,7 +384,7 @@ export default function Home() {
         <div className="container footer__inner">
           <div className="footer__identity">
             <a className="footer__brand" href="#top" aria-label="Evalio — retour en haut de page">
-              <Image src="/assets/logo-primary.png" alt="Evalio" width={132} height={44} />
+              <BrandLogo width={132} height={44} />
             </a>
             <p>Quizzes et évaluations pour votre classe.</p>
           </div>

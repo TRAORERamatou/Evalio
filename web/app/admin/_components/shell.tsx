@@ -5,8 +5,11 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import { ThemeToggle } from "../../_components/ThemeToggle";
 import { clearSession, hasRole, storedRole, storedToken } from "../../../lib/auth";
 import { AdAvatar, AdBadge, AdIcon, type AdIconName } from "./ui";
+import { BrandLogo } from "../../_components/BrandLogo";
 
 interface NavItem {
   href: string;
@@ -22,6 +25,9 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/teachers", label: "Enseignants", icon: "users", match: (path) => path.startsWith("/admin/teachers") },
   { href: "/admin/grading-scale", label: "Barème", icon: "sliders", match: (path) => path.startsWith("/admin/grading-scale") },
   { href: "/admin/grade-sheets", label: "Relevés", icon: "fileText", match: (path) => path.startsWith("/admin/grade-sheets") },
+  { href: "/admin/notifications", label: "Notifications", icon: "bell", match: (path) => path.startsWith("/admin/notifications") },
+  { href: "/admin/settings", label: "Paramètres", icon: "settings", match: (path) => path.startsWith("/admin/settings") },
+  { href: "/admin/profile", label: "Profil", icon: "user", match: (path) => path.startsWith("/admin/profile") },
 ];
 
 function contextLabel(pathname: string): string {
@@ -31,6 +37,9 @@ function contextLabel(pathname: string): string {
   if (pathname.startsWith("/admin/structure")) return "Structure";
   if (pathname.startsWith("/admin/grading-scale")) return "Barème Config";
   if (pathname.startsWith("/admin/grade-sheets")) return "Relevés Reçus";
+  if (pathname.startsWith("/admin/notifications")) return "Notifications";
+  if (pathname.startsWith("/admin/settings")) return "Paramètres";
+  if (pathname.startsWith("/admin/profile")) return "Profil";
   return "Vue d'ensemble";
 }
 
@@ -58,6 +67,8 @@ export function adminHref(path: string, demo: boolean): string {
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const [session, setSession] = useState<SessionState>("checking");
   const [demo, setDemo] = useState(false);
@@ -102,7 +113,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return (
       <div className="ad-gate">
         <div className="ad-gate__card">
-          <img className="ad-gate__logo" src="/assets/logo-primary.png" alt="Evalio" />
+          <BrandLogo className="ad-gate__logo" width={180} height={56} priority />
           <AdBadge tone="dark">ADMIN</AdBadge>
           <h1>Espace établissement Evalio</h1>
           <p>
@@ -126,6 +137,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         key={item.href}
         href={adminHref(item.href, demo)}
         className={`ad-nav-item ${active ? "ad-nav-item--active" : ""} ${extraClass}`.trim()}
+        onClick={() => setMobileOpen(false)}
         aria-current={active ? "page" : undefined}
       >
         <AdIcon name={item.icon} size={19} />
@@ -138,9 +150,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={`ad-shell ${demo ? "ad-shell--demo" : ""}`.trim()}>
-      <aside className="ad-sidebar" aria-label="Navigation administrateur">
+      <aside className={`ad-sidebar ${mobileOpen ? "ad-sidebar--open" : ""}`.trim()} aria-label="Navigation administrateur">
         <div className="ad-sidebar__brand">
-          <img className="ad-brand__logo" src="/assets/logo-primary.png" alt="Evalio" />
+          <BrandLogo className="ad-brand__logo" width={140} height={44} />
           <span className="ad-brand__role">ADMIN</span>
         </div>
         <nav className="ad-sidebar__nav">{nav}</nav>
@@ -152,16 +164,20 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <span>{demo ? "Session de démonstration" : "Administration"}</span>
             </div>
           </div>
-          <button type="button" className="ad-sidebar__logout" onClick={logout} aria-label="Se déconnecter">
+          <div className="ad-sidebar__tools"><ThemeToggle /></div>
+          <button type="button" className="ad-sidebar__logout" onClick={() => setConfirmLogout(true)} aria-label="Se déconnecter">
             <AdIcon name="logout" size={18} />
           </button>
+          <ConfirmDialog open={confirmLogout} title="Se déconnecter ?" description="Votre session sera fermée sur cet appareil." confirmLabel="Déconnexion" danger onConfirm={logout} onCancel={() => setConfirmLogout(false)} />
         </div>
       </aside>
 
+      {mobileOpen ? <button type="button" className="ad-mobile-overlay" aria-label="Fermer le menu" onClick={() => setMobileOpen(false)} /> : null}
       <div className="ad-content">
         <header className="ad-topbar">
           <div className="ad-topbar__brand">
-            <img className="ad-topbar__logo" src="/assets/logo-primary.png" alt="Evalio" />
+            <button type="button" className="ad-mobile-menu" aria-label="Ouvrir le menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(v=>!v)}><AdIcon name="menu" size={20} /></button>
+            <BrandLogo className="ad-topbar__logo" width={120} height={38} />
             <span className="ad-topbar__role">ADMIN</span>
           </div>
           <span className="ad-topbar__context">{contextLabel(pathname)}</span>

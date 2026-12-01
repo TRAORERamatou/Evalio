@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FormEvent, Suspense, useEffect, useState } from "react";
 import { ApiError, apiFetch, errorMessage } from "../../../lib/api";
 import { isWebRole, roleDestination, storeSession } from "../../../lib/auth";
 import type { LoginResponse } from "../../../lib/types";
@@ -10,14 +10,22 @@ import { AuthIcon } from "../_components/AuthIcon";
 import { NoticeDialog } from "../_components/NoticeDialog";
 
 /** SH-02 — connexion commune aux quatre rôles, redirection selon le rôle. */
-export default function LoginPage() {
+function LoginPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [notice, setNotice] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("reason") === "session-expired") {
+      setInfo("Votre session a expiré. Veuillez vous reconnecter.");
+    }
+  }, [searchParams]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,6 +64,12 @@ export default function LoginPage() {
       </header>
 
       <section className="auth-card">
+        {info !== "" && (
+          <p className="auth-notice" role="status">
+            <AuthIcon name="info" />
+            {info}
+          </p>
+        )}
         {error !== "" && (
           <p className="auth-alert" role="alert">
             <AuthIcon name="alert" />
@@ -151,5 +165,13 @@ export default function LoginPage() {
         l&apos;accès à votre compte.
       </NoticeDialog>
     </>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPageContent />
+    </Suspense>
   );
 }

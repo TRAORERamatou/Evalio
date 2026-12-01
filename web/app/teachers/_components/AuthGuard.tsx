@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import { ThemeToggle } from "../../_components/ThemeToggle";
 import { clearSession, hasRole, storedRole, storedToken } from "../../../lib/auth";
 
 type SessionState =
@@ -12,6 +14,7 @@ type SessionState =
 /** Garde légère : le token reste dans le navigateur, aucune session serveur. */
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<SessionState>({ kind: "checking" });
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
   useEffect(() => {
     const token = storedToken();
@@ -64,6 +67,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
             <Link href="/teachers/gradebook">Barème</Link>
             <Link href="/teachers/grade-sheets/draft">Relevés</Link>
             <Link href="/teachers/live/lobby">Direct</Link>
+            <Link href="/teachers/notifications">Notifications</Link>
+            <Link href="/teachers/settings">Paramètres</Link>
+            <Link href="/teachers/profile">Profil</Link>
             <details className="teacher-nav-demo">
               <summary>Outils</summary>
               <div className="teacher-nav-demo__panel">
@@ -81,13 +87,20 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               className="teacher-button teacher-button--small"
-              onClick={() => {
-                clearSession();
-                setSession({ kind: "missing" });
-              }}
+              onClick={() => setConfirmLogout(true)}
             >
               Déconnexion
             </button>
+            <ConfirmDialog
+              open={confirmLogout}
+              title="Se déconnecter ?"
+              description="Votre session enseignant sera fermée sur cet appareil."
+              confirmLabel="Déconnexion"
+              danger
+              onConfirm={() => { clearSession(); setSession({ kind: "missing" }); setConfirmLogout(false); }}
+              onCancel={() => setConfirmLogout(false)}
+            />
+            <ThemeToggle />
             <span className="teacher-badge">{session.role}</span>
           </nav>
         </div>

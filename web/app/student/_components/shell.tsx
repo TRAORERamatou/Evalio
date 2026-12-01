@@ -5,9 +5,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { ConfirmDialog } from "../../_components/ConfirmDialog";
+import { ThemeToggle } from "../../_components/ThemeToggle";
 import { clearSession, hasRole, storedRole, storedToken } from "../../../lib/auth";
 import { DEMO_NOTICE, isStudentDemoMode, leaveStudentDemoMode } from "../../../lib/student";
 import { StAvatar, StBadge, StIcon, type StIconName } from "./ui";
+import { BrandLogo } from "../../_components/BrandLogo";
 
 interface NavItem {
   href: string;
@@ -21,6 +24,8 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/student/attempts", label: "Tentatives", icon: "list", match: (path) => path.startsWith("/student/attempts") },
   { href: "/student/results", label: "Résultats", icon: "chart", match: (path) => path.startsWith("/student/results") },
   { href: "/student/appeals", label: "Réclamations", icon: "flag", match: (path) => path.startsWith("/student/appeals") },
+  { href: "/student/notifications", label: "Notifications", icon: "bell", match: (path) => path.startsWith("/student/notifications") },
+  { href: "/student/settings", label: "Paramètres", icon: "settings", match: (path) => path.startsWith("/student/settings") },
   { href: "/student/profile", label: "Profil", icon: "user", match: (path) => path.startsWith("/student/profile") },
 ];
 
@@ -43,6 +48,8 @@ function contextLabel(pathname: string): string {
   if (pathname.startsWith("/student/appeals")) return "Mes réclamations";
   if (pathname.startsWith("/student/courses/join")) return "Rejoindre un cours";
   if (pathname.startsWith("/student/courses")) return "Détail du cours";
+  if (pathname.startsWith("/student/notifications")) return "Notifications";
+  if (pathname.startsWith("/student/settings")) return "Paramètres";
   if (pathname.startsWith("/student/profile")) return "Profil étudiant";
   return "Mes cours";
 }
@@ -51,6 +58,8 @@ type SessionState = "checking" | "denied" | "ready";
 
 export function StudentShell({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const [session, setSession] = useState<SessionState>("checking");
   const [demo, setDemo] = useState(false);
@@ -91,7 +100,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
     return (
       <div className="st-gate">
         <div className="st-gate__card">
-          <img className="st-gate__logo" src="/assets/logo-primary.png" alt="Evalio" />
+          <BrandLogo className="st-gate__logo" width={180} height={56} priority />
           <StBadge tone="dark">ESPACE ÉTUDIANT</StBadge>
           <h1>Content de vous revoir</h1>
           <p>
@@ -116,6 +125,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
         key={item.href}
         href={demo ? `${item.href}?demo=1` : item.href}
         className={`st-nav-item ${active ? "st-nav-item--active" : ""} ${extraClass}`.trim()}
+        onClick={() => setMobileOpen(false)}
         aria-current={active ? "page" : undefined}
       >
         <StIcon name={item.icon} size={19} />
@@ -128,9 +138,9 @@ export function StudentShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={`st-shell ${demo ? "st-shell--demo" : ""}`.trim()}>
-      <aside className="st-sidebar" aria-label="Navigation étudiante">
+      <aside className={`st-sidebar ${mobileOpen ? "st-sidebar--open" : ""}`.trim()} aria-label="Navigation étudiante">
         <div className="st-sidebar__brand">
-          <img className="st-brand__logo" src="/assets/logo-primary.png" alt="Evalio" />
+          <BrandLogo className="st-brand__logo" width={140} height={44} />
           <span className="st-brand__role">ESPACE ÉTUDIANT</span>
         </div>
         <nav className="st-sidebar__nav">{nav}</nav>
@@ -142,15 +152,19 @@ export function StudentShell({ children }: { children: ReactNode }) {
               <span>{demo ? "Session de démonstration" : "Étudiante · Lycée Demo"}</span>
             </div>
           </div>
-          <button type="button" className="st-icon-button" onClick={logout} aria-label="Se déconnecter">
+          <ThemeToggle />
+          <button type="button" className="st-icon-button" onClick={() => setConfirmLogout(true)} aria-label="Se déconnecter">
             <StIcon name="logout" size={18} />
           </button>
+          <ConfirmDialog open={confirmLogout} title="Se déconnecter ?" description="Votre session sera fermée sur cet appareil." confirmLabel="Déconnexion" danger onConfirm={logout} onCancel={() => setConfirmLogout(false)} />
         </div>
       </aside>
 
+      {mobileOpen ? <button type="button" className="st-mobile-overlay" aria-label="Fermer le menu" onClick={() => setMobileOpen(false)} /> : null}
       <div className="st-content">
         <header className="st-topbar">
           <div className="st-topbar__left">
+            <button type="button" className="st-mobile-menu" aria-label="Ouvrir le menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(v=>!v)}><StIcon name="menu" size={20} /></button>
             <span className="st-topbar__context">{contextLabel(pathname)}</span>
           </div>
           <div className="st-topbar__right">

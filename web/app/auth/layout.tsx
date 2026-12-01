@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { AuthIcon } from "./_components/AuthIcon";
+import { BrandLogo } from "../_components/BrandLogo";
 import "./auth.css";
 
 export const metadata: Metadata = {
@@ -17,13 +17,7 @@ export default function AuthLayout({
     <main className="auth-main">
       <div className="auth-portal">
         <span className="auth-logo">
-          <Image
-            src="/assets/logo-primary.png"
-            alt="Evalio"
-            width={220}
-            height={68}
-            priority
-          />
+          <BrandLogo width={220} height={68} priority />
         </span>
         {children}
         <p className="auth-security">

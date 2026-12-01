@@ -783,7 +783,24 @@
   .st-quiz-row { padding: var(--spacing-16) var(--spacing-24); }
 }
 
+/* Menu mobile */
+.st-mobile-menu {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+  border: 1px solid var(--color-outline); border-radius: 10px; background: var(--color-surface); color: var(--color-text); cursor: pointer;
+}
+.st-mobile-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); border: 0; z-index: 40; }
+@media (max-width: 899px) {
+  .st-sidebar--open {
+    display: flex; flex-direction: column; gap: var(--spacing-24); position: fixed; inset: 0 auto 0 0; width: min(86vw, 320px);
+    padding: var(--spacing-24) var(--spacing-16); background: var(--color-background-alt); border-right: 1px solid var(--color-outline); z-index: 50; overflow-y: auto;
+  }
+  .st-sidebar--open .st-sidebar__nav .st-nav-item { display:flex; align-items:center; gap: var(--spacing-12); padding: var(--spacing-12); border-radius: var(--radius-field); color: var(--color-text-muted); font-weight:700; font-size: var(--font-size-caption); text-decoration:none; }
+  .st-sidebar--open .st-sidebar__nav .st-nav-item--active { background: var(--color-primary-container); color: var(--color-on-primary-container); }
+  .st-sidebar--open .st-sidebar__foot { margin-top:auto; display:flex; flex-direction:column; gap: var(--spacing-12); padding-top: var(--spacing-16); border-top: 1px solid var(--color-outline); }
+}
+
 @media (min-width: 900px) {
+  .st-mobile-menu, .st-mobile-overlay { display: none !important; }
   .st-sidebar { display: flex; }
   .st-tabbar { display: none; }
   .st-main { padding-bottom: 64px; }
@@ -809,9 +826,13 @@
   .st-question-actions__group .st-button { flex: 1; padding-inline: var(--spacing-8); }
 }
 
+:root[data-theme="dark"] /* Le panneau de résultat devient clair : les pastilles lime gardent un contour. */
+  .st-course-hero .st-button,
+:root[data-theme="dark"] .st-grade-pill { border-color: var(--color-on-contrast-surface); }
 @media (prefers-color-scheme: dark) {
-  /* Le panneau de résultat devient clair : les pastilles lime gardent un contour. */
-  .st-course-hero .st-button, .st-grade-pill { border-color: var(--color-on-contrast-surface); }
+:root:not([data-theme]) /* Le panneau de résultat devient clair : les pastilles lime gardent un contour. */
+  .st-course-hero .st-button,
+:root:not([data-theme]) .st-grade-pill { border-color: var(--color-on-contrast-surface); }
 }
 
 @media (prefers-reduced-motion: reduce) {
