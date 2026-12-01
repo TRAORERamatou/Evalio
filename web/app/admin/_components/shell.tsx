@@ -25,6 +25,9 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/teachers", label: "Enseignants", icon: "users", match: (path) => path.startsWith("/admin/teachers") },
   { href: "/admin/grading-scale", label: "Barème", icon: "sliders", match: (path) => path.startsWith("/admin/grading-scale") },
   { href: "/admin/grade-sheets", label: "Relevés", icon: "fileText", match: (path) => path.startsWith("/admin/grade-sheets") },
+  { href: "/admin/notifications", label: "Notifications", icon: "bell", match: (path) => path.startsWith("/admin/notifications") },
+  { href: "/admin/settings", label: "Paramètres", icon: "settings", match: (path) => path.startsWith("/admin/settings") },
+  { href: "/admin/profile", label: "Profil", icon: "user", match: (path) => path.startsWith("/admin/profile") },
 ];
 
 function contextLabel(pathname: string): string {
@@ -34,6 +37,9 @@ function contextLabel(pathname: string): string {
   if (pathname.startsWith("/admin/structure")) return "Structure";
   if (pathname.startsWith("/admin/grading-scale")) return "Barème Config";
   if (pathname.startsWith("/admin/grade-sheets")) return "Relevés Reçus";
+  if (pathname.startsWith("/admin/notifications")) return "Notifications";
+  if (pathname.startsWith("/admin/settings")) return "Paramètres";
+  if (pathname.startsWith("/admin/profile")) return "Profil";
   return "Vue d'ensemble";
 }
 

@@ -24,6 +24,8 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/student/attempts", label: "Tentatives", icon: "list", match: (path) => path.startsWith("/student/attempts") },
   { href: "/student/results", label: "Résultats", icon: "chart", match: (path) => path.startsWith("/student/results") },
   { href: "/student/appeals", label: "Réclamations", icon: "flag", match: (path) => path.startsWith("/student/appeals") },
+  { href: "/student/notifications", label: "Notifications", icon: "bell", match: (path) => path.startsWith("/student/notifications") },
+  { href: "/student/settings", label: "Paramètres", icon: "settings", match: (path) => path.startsWith("/student/settings") },
   { href: "/student/profile", label: "Profil", icon: "user", match: (path) => path.startsWith("/student/profile") },
 ];
 
@@ -46,6 +48,8 @@ function contextLabel(pathname: string): string {
   if (pathname.startsWith("/student/appeals")) return "Mes réclamations";
   if (pathname.startsWith("/student/courses/join")) return "Rejoindre un cours";
   if (pathname.startsWith("/student/courses")) return "Détail du cours";
+  if (pathname.startsWith("/student/notifications")) return "Notifications";
+  if (pathname.startsWith("/student/settings")) return "Paramètres";
   if (pathname.startsWith("/student/profile")) return "Profil étudiant";
   return "Mes cours";
 }

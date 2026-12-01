@@ -23,6 +23,9 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/super-admin/schools", label: "Écoles", icon: "bank", match: (path) => path.startsWith("/super-admin/schools") },
   { href: "/super-admin/users", label: "Utilisateurs", icon: "users", match: (path) => path.startsWith("/super-admin/users") },
   { href: "/super-admin/audit", label: "Sécurité", icon: "shield", match: (path) => path.startsWith("/super-admin/audit") },
+  { href: "/super-admin/notifications", label: "Notifications", icon: "bell", match: (path) => path.startsWith("/super-admin/notifications") },
+  { href: "/super-admin/settings", label: "Paramètres", icon: "settings", match: (path) => path.startsWith("/super-admin/settings") },
+  { href: "/super-admin/profile", label: "Profil", icon: "user", match: (path) => path.startsWith("/super-admin/profile") },
 ];
 
 /** Accès direct à l'invitation d'administrateur, hors barre d'onglets (frame SA-05). */

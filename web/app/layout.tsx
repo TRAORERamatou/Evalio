@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "./_components/ThemeProvider";
 import { ThemeScript } from "./_components/ThemeScript";
 import { ToastProvider } from "./_components/ToastProvider";
+import { I18nProvider } from "./_components/I18nProvider";
 
 /* L'URL publique peut être fournie par l'environnement ; sinon on reste sur
    localhost pour que les URLs OpenGraph relatives restent valides en local. */
@@ -48,9 +49,11 @@ export default function RootLayout({
         <ThemeScript />
       </head>
       <body>
-        <ThemeProvider>
-          <ToastProvider>{children}</ToastProvider>
-        </ThemeProvider>
+        <I18nProvider>
+          <ThemeProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </ThemeProvider>
+        </I18nProvider>
       </body>
     </html>
   );

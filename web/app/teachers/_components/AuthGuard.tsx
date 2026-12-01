@@ -67,6 +67,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
             <Link href="/teachers/gradebook">Barème</Link>
             <Link href="/teachers/grade-sheets/draft">Relevés</Link>
             <Link href="/teachers/live/lobby">Direct</Link>
+            <Link href="/teachers/notifications">Notifications</Link>
+            <Link href="/teachers/settings">Paramètres</Link>
+            <Link href="/teachers/profile">Profil</Link>
             <details className="teacher-nav-demo">
               <summary>Outils</summary>
               <div className="teacher-nav-demo__panel">
