@@ -37,5 +37,22 @@ services:
       - ./api/src:/app/src
       - ./api/test:/app/test
 
+  # Seed distant (Atlas) : ne démarre PAS mongo local.
+  # Usage : cp .env.seed.example .env.seed && docker compose --env-file .env.seed run --rm --no-deps seed
+  seed:
+    profiles: ["seed"]
+    build:
+      context: ./api
+      target: dev
+    environment:
+      NODE_ENV: development
+      ALLOW_SEED: "true"
+      MONGODB_URI: ${SEED_MONGODB_URI:?set SEED_MONGODB_URI in .env.seed}
+      SEED_PASSWORD: ${SEED_PASSWORD:?set SEED_PASSWORD in .env.seed}
+    command: ["npm", "run", "seed"]
+    volumes:
+      - ./api/src:/app/src
+      - ./api/scripts:/app/scripts
+
 volumes:
   mongo-data:
