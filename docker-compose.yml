@@ -52,7 +52,6 @@ services:
     command: ["npm", "run", "seed"]
     volumes:
       - ./api/src:/app/src
-      - ./api/scripts:/app/scripts
 
 volumes:
   mongo-data:
