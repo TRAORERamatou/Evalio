@@ -1,7 +1,7 @@
 // Comptes, cours, inscriptions.
-import { Course } from '../../src/modules/courses/courses.model.js';
-import { Enrollment } from '../../src/modules/enrollments/enrollment.model.js';
-import { User } from '../../src/modules/users/users.model.js';
+import { Course } from '../modules/courses/courses.model.js';
+import { Enrollment } from '../modules/enrollments/enrollment.model.js';
+import { User } from '../modules/users/users.model.js';
 import { DAY, at, courseId, id, userId } from './shared.js';
 
 export const USERS = [
