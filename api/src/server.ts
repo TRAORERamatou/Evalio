@@ -12,6 +12,7 @@ import { quizRouter } from './modules/quizzes/quiz.routes.js';
 import { questionRouter } from './modules/questions/question.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import apiRoutes from './routes/api.routes.js';
+import { swaggerDocs } from './modules/swagger.js';
 
 const app = express();
 
@@ -30,6 +31,9 @@ app.use('/api/v1', questionRouter);
 app.use('/api/v1', quizRouter);
 app.use('/api/v1', gradingRouter);
 app.use('/api/v1', apiRoutes);
+
+// --- Swagger Documentation ---
+swaggerDocs(app);
 
 // --- Global error handler ---
 app.use(errorHandler);
