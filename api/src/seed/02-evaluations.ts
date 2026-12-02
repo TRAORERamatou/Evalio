@@ -1,8 +1,8 @@
 // Quiz, questions, tentatives. Les notes sont en centièmes (1550 = 15,50).
-import { Attempt } from '../../src/modules/attempts/attempt.model.js';
-import { GradeRevision } from '../../src/modules/grading/grade-revision.model.js';
-import { Question } from '../../src/modules/questions/question.model.js';
-import { Quiz } from '../../src/modules/quizzes/quiz.model.js';
+import { Attempt } from '../modules/attempts/attempt.model.js';
+import { GradeRevision } from '../modules/grading/grade-revision.model.js';
+import { Question } from '../modules/questions/question.model.js';
+import { Quiz } from '../modules/quizzes/quiz.model.js';
 import { DAY, at, courseId, id, quizId, userId } from './shared.js';
 
 type QuizKey = 'devoir1' | 'devoir2' | 'architecture' | 'bloc' | 'live';

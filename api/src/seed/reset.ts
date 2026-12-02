@@ -1,11 +1,11 @@
 // Efface UNIQUEMENT les données de démonstration (et ce qui a été créé dessus pendant les tests).
-import { Attempt } from '../../src/modules/attempts/attempt.model.js';
-import { Course } from '../../src/modules/courses/courses.model.js';
-import { Enrollment } from '../../src/modules/enrollments/enrollment.model.js';
-import { GradeRevision } from '../../src/modules/grading/grade-revision.model.js';
-import { Question } from '../../src/modules/questions/question.model.js';
-import { Quiz } from '../../src/modules/quizzes/quiz.model.js';
-import { User } from '../../src/modules/users/users.model.js';
+import { Attempt } from '../modules/attempts/attempt.model.js';
+import { Course } from '../modules/courses/courses.model.js';
+import { Enrollment } from '../modules/enrollments/enrollment.model.js';
+import { GradeRevision } from '../modules/grading/grade-revision.model.js';
+import { Question } from '../modules/questions/question.model.js';
+import { Quiz } from '../modules/quizzes/quiz.model.js';
+import { User } from '../modules/users/users.model.js';
 import { COURSES, USERS } from './01-fondations.js';
 import { courseId, userId } from './shared.js';
 

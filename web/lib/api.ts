@@ -116,6 +116,19 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       : "";
     if (fields !== "") message = `${message} (${fields})`;
 
+    if (response.status === 401 && typeof window !== "undefined") {
+      const isAuthRoute = path.startsWith("/auth/login") || path.startsWith("/auth/register");
+      const hasToken = Boolean(window.localStorage.getItem(ACCESS_TOKEN_KEY));
+      if (hasToken && !isAuthRoute) {
+        window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+        window.localStorage.removeItem("evalio.userRole");
+        const here = window.location.pathname;
+        if (!here.startsWith("/login") && !here.startsWith("/auth/login")) {
+          window.location.assign("/login?reason=session-expired");
+        }
+      }
+    }
+
     throw new ApiError(
       response.status,
       asMessage(details?.code) ?? "HTTP_ERROR",

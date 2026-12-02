@@ -10,6 +10,7 @@ export type AuthIconName =
   | "arrow-right"
   | "shield"
   | "alert"
+  | "info"
   | "check"
   | "badge-check"
   | "id-card"
@@ -60,6 +61,13 @@ const paths: Record<AuthIconName, ReactNode> = {
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v6" />
       <path d="M12 17h.01" />
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8h.01" />
+      <path d="M11 12h1v4h1" />
     </>
   ),
   check: <path d="m5 12 4 4 10-10" />,

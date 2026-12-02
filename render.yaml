@@ -16,3 +16,10 @@ services:
         sync: false
       - key: JWT_ACCESS_SECRET
         sync: false
+      # Seed de démo one-shot (à activer uniquement pour le premier déploiement, puis remettre à false).
+      - key: SEED_ON_BOOT
+        value: "false"
+      - key: ALLOW_SEED
+        sync: false
+      - key: SEED_PASSWORD
+        sync: false

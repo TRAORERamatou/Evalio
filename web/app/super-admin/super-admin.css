@@ -738,7 +738,24 @@
 
 /* ---------- Écrans larges : navigation latérale ---------- */
 
+/* Menu mobile */
+.sa-mobile-menu {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+  border: 1px solid var(--color-outline); border-radius: 10px; background: var(--color-surface); color: var(--color-text); cursor: pointer;
+}
+.sa-mobile-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); border: 0; z-index: 40; }
+@media (max-width: 899px) {
+  .sa-sidebar--open {
+    display: flex; flex-direction: column; gap: var(--spacing-24); position: fixed; inset: 0 auto 0 0; width: min(86vw, 320px);
+    padding: var(--spacing-24) var(--spacing-16); background: var(--color-background-alt); border-right: 1px solid var(--color-outline); z-index: 50; overflow-y: auto;
+  }
+  .sa-sidebar--open .sa-sidebar__nav .sa-nav-item { display:flex; align-items:center; gap: var(--spacing-12); padding: var(--spacing-12); border-radius: var(--radius-field); color: var(--color-text-muted); font-weight:700; font-size: var(--font-size-caption); text-decoration:none; }
+  .sa-sidebar--open .sa-sidebar__nav .sa-nav-item--active { background: var(--color-primary-container); color: var(--color-on-primary-container); }
+  .sa-sidebar--open .sa-sidebar__foot { margin-top:auto; display:flex; flex-direction:column; gap: var(--spacing-12); padding-top: var(--spacing-16); border-top: 1px solid var(--color-outline); }
+}
+
 @media (min-width: 900px) {
+  .sa-mobile-menu, .sa-mobile-overlay { display: none !important; }
   .sa-shell { display: grid; grid-template-columns: 244px minmax(0, 1fr); }
   .sa-sidebar {
     display: flex;
@@ -780,16 +797,41 @@
   .sa-segmented__item { white-space: normal; }
 }
 
-@media (prefers-color-scheme: dark) {
-  .sa-brand__logo, .sa-gate__logo, .sa-verified-mark { filter: invert(1); }
-  .sa-school-hero { background: var(--color-primary-container); border-color: var(--color-primary-container); }
-  .sa-stat-tile__icon--soft { color: var(--color-primary); }
-  .sa-health-card__compliance, .sa-info-card__icon, .sa-fact-icon, .sa-config-row__icon--success, .sa-role-card__icon, .sa-role-card, .sa-security-row > svg { color: var(--color-primary); }
-  /* Le sceau reprend le vert clair du conteneur : le vert moyen disparaîtrait. */
+:root[data-theme="dark"] .sa-verified-mark { filter: brightness(1.1); }
+:root[data-theme="dark"] .sa-school-hero { background: var(--color-primary-container); border-color: var(--color-primary-container); }
+:root[data-theme="dark"] .sa-stat-tile__icon--soft { color: var(--color-primary); }
+:root[data-theme="dark"] .sa-health-card__compliance,
+:root[data-theme="dark"] .sa-info-card__icon,
+:root[data-theme="dark"] .sa-fact-icon,
+:root[data-theme="dark"] .sa-config-row__icon--success,
+:root[data-theme="dark"] .sa-role-card__icon,
+:root[data-theme="dark"] .sa-role-card,
+:root[data-theme="dark"] .sa-security-row > svg { color: var(--color-primary); }
+:root[data-theme="dark"] /* Le sceau reprend le vert clair du conteneur : le vert moyen disparaîtrait. */
   .sa-audit-seal { color: var(--color-primary); }
-  /* Les panneaux d'accent deviennent clairs : les accents lime changent de support. */
-  .sa-hero .sa-eyebrow, .sa-total-banner .sa-eyebrow { color: var(--color-on-contrast-surface); }
-  .sa-hero__mark, .sa-total-banner__icon { background: var(--color-dark-surface); border: 1px solid var(--color-outline); color: var(--color-primary); }
+:root[data-theme="dark"] /* Les panneaux d'accent deviennent clairs : les accents lime changent de support. */
+  .sa-hero .sa-eyebrow,
+:root[data-theme="dark"] .sa-total-banner .sa-eyebrow { color: var(--color-on-contrast-surface); }
+:root[data-theme="dark"] .sa-hero__mark,
+:root[data-theme="dark"] .sa-total-banner__icon { background: var(--color-dark-surface); border: 1px solid var(--color-outline); color: var(--color-primary); }
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme]) .sa-verified-mark { filter: brightness(1.1); }
+:root:not([data-theme]) .sa-school-hero { background: var(--color-primary-container); border-color: var(--color-primary-container); }
+:root:not([data-theme]) .sa-stat-tile__icon--soft { color: var(--color-primary); }
+:root:not([data-theme]) .sa-health-card__compliance,
+:root:not([data-theme]) .sa-info-card__icon,
+:root:not([data-theme]) .sa-fact-icon,
+:root:not([data-theme]) .sa-config-row__icon--success,
+:root:not([data-theme]) .sa-role-card__icon,
+:root:not([data-theme]) .sa-role-card,
+:root:not([data-theme]) .sa-security-row > svg { color: var(--color-primary); }
+:root:not([data-theme]) /* Le sceau reprend le vert clair du conteneur : le vert moyen disparaîtrait. */
+  .sa-audit-seal { color: var(--color-primary); }
+:root:not([data-theme]) /* Les panneaux d'accent deviennent clairs : les accents lime changent de support. */
+  .sa-hero .sa-eyebrow,
+:root:not([data-theme]) .sa-total-banner .sa-eyebrow { color: var(--color-on-contrast-surface); }
+:root:not([data-theme]) .sa-hero__mark,
+:root:not([data-theme]) .sa-total-banner__icon { background: var(--color-dark-surface); border: 1px solid var(--color-outline); color: var(--color-primary); }
 }
 
 @media (prefers-reduced-motion: reduce) {

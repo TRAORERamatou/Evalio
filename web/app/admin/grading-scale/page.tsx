@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { ConfirmDialog } from "../../_components/ConfirmDialog";
 import {
   demoScale,
   mutateAdmin,
@@ -27,6 +28,7 @@ export default function GradingScalePage() {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
 
   if (loading || bands === null) {
     return <AdState kind="loading" title="Chargement du barème" description="Lecture des paliers et des seuils de réussite..." />;
@@ -185,7 +187,7 @@ export default function GradingScalePage() {
                   <button type="button" className="ad-icon-button" onClick={() => update(band.id, { tone: band.tone === "fail" ? "pass" : "fail", result: band.tone === "fail" ? "Réussi" : "Échec" })} aria-label={`Basculer le résultat du palier ${band.grade}`}>
                     <AdIcon name="edit" size={15} />
                   </button>
-                  <button type="button" className="ad-icon-button ad-icon-button--danger" onClick={() => removeBand(band.id)} aria-label={`Supprimer le palier ${band.grade}`}>
+                  <button type="button" className="ad-icon-button ad-icon-button--danger" onClick={() => setPendingDelete(band.id)} aria-label={`Supprimer le palier ${band.grade}`}>
                     <AdIcon name="trash" size={15} />
                   </button>
                 </div>

@@ -41,7 +41,7 @@ const UserSchema = new Schema<IUser>(
 );
 
 // Indexes
-UserSchema.index({ email: 1 }, { unique: true });
+// L'index unique sur email est déjà porté par `unique: true` sur le champ.
 UserSchema.index(
   { schoolId: 1, studentId: 1 },
   { unique: true, partialFilterExpression: { studentId: { $exists: true } } }
